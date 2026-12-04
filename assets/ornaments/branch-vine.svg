@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" fill="none">
+  <!-- Main mossy gnarled branch -->
+  <path d="M-10 26 C56 38, 128 24, 198 46 C252 62, 304 56, 352 38" stroke="#4E3B2B" stroke-width="11" stroke-linecap="round"/>
+  <path d="M-10 26 C56 38, 128 24, 198 46 C252 62, 304 56, 352 38" stroke="#69503B" stroke-width="5" stroke-linecap="round"/>
+  <!-- Secondary twig -->
+  <path d="M108 33 C136 68, 174 88, 224 94" stroke="#4E3B2B" stroke-width="5" stroke-linecap="round"/>
+  <path d="M222 50 C252 24, 286 14, 326 16" stroke="#4E3B2B" stroke-width="4" stroke-linecap="round"/>
+  <!-- Hanging curling vine -->
+  <path d="M44 32 C38 72, 54 108, 42 152" stroke="#5A7444" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M168 42 C164 80, 178 106, 172 138" stroke="#5A7444" stroke-width="2" stroke-linecap="round"/>
+  <!-- Leaves -->
+  <path d="M38 68 C22 64, 16 74, 30 82 C40 82, 42 74, 38 68 Z" fill="#6F8F54" stroke="#3F552E" stroke-width="1.2"/>
+  <path d="M46 104 C62 98, 68 110, 54 118 C44 118, 42 110, 46 104 Z" fill="#7D9E5F" stroke="#3F552E" stroke-width="1.2"/>
+  <path d="M84 30 C92 14, 108 14, 102 30 C96 36, 86 34, 84 30 Z" fill="#6F8F54" stroke="#3F552E" stroke-width="1.2"/>
+  <path d="M158 76 C144 74, 140 84, 152 90 C160 90, 162 82, 158 76 Z" fill="#7D9E5F" stroke="#3F552E" stroke-width="1.2"/>
+  <path d="M254 44 C264 28, 280 30, 272 46 C266 52, 256 48, 254 44 Z" fill="#6F8F54" stroke="#3F552E" stroke-width="1.2"/>
+  <!-- White 5-petal forest blossoms -->
+  <g transform="translate(128,36)">
+    <circle cx="0" cy="-7" r="4.2" fill="#F6F2E9"/>
+    <circle cx="7" cy="-2" r="4.2" fill="#F6F2E9"/>
+    <circle cx="4" cy="6" r="4.2" fill="#F6F2E9"/>
+    <circle cx="-4" cy="6" r="4.2" fill="#F6F2E9"/>
+    <circle cx="-7" cy="-2" r="4.2" fill="#F6F2E9"/>
+    <circle cx="0" cy="0" r="3" fill="#F6BC70"/>
+  </g>
+  <g transform="translate(216,92) scale(0.85)">
+    <circle cx="0" cy="-7" r="4.2" fill="#F6F2E9"/>
+    <circle cx="7" cy="-2" r="4.2" fill="#F6F2E9"/>
+    <circle cx="4" cy="6" r="4.2" fill="#F6F2E9"/>
+    <circle cx="-4" cy="6" r="4.2" fill="#F6F2E9"/>
+    <circle cx="-7" cy="-2" r="4.2" fill="#F6F2E9"/>
+    <circle cx="0" cy="0" r="3" fill="#F6BC70"/>
+  </g>
+  <g transform="translate(42,148) scale(0.75)">
+    <circle cx="0" cy="-7" r="4.2" fill="#F6F2E9"/>
+    <circle cx="7" cy="-2" r="4.2" fill="#F6F2E9"/>
+    <circle cx="4" cy="6" r="4.2" fill="#F6F2E9"/>
+    <circle cx="-4" cy="6" r="4.2" fill="#F6F2E9"/>
+    <circle cx="-7" cy="-2" r="4.2" fill="#F6F2E9"/>
+    <circle cx="0" cy="0" r="3" fill="#F6BC70"/>
+  </g>
+</svg>

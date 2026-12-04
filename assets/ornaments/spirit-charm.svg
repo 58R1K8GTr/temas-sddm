@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200" fill="none">
+  <!-- Twine cord -->
+  <path d="M60 0 L60 44" stroke="#A68B6B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M54 38 Q60 46 66 38" stroke="#8C6D4F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Head -->
+  <circle cx="60" cy="66" r="22" fill="#EDE3D0" stroke="#7A6550" stroke-width="2.2"/>
+  <!-- Cute stitched eyes & sleepy mouth -->
+  <path d="M49 63 Q53 67 57 63" stroke="#4D3D2E" stroke-width="2" stroke-linecap="round"/>
+  <path d="M63 63 Q67 67 71 63" stroke="#4D3D2E" stroke-width="2" stroke-linecap="round"/>
+  <path d="M56 72 Q60 75 64 72" stroke="#4D3D2E" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Rope neck tie -->
+  <path d="M44 86 Q60 93 76 86" stroke="#8C6D4F" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M45 90 Q60 96 75 90" stroke="#A68B6B" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Hanging cloth skirt -->
+  <path d="M46 90 C38 118, 28 148, 26 172 Q40 164 50 176 Q60 162 70 176 Q80 164 94 172 C92 148, 82 118, 74 90 Z" fill="#E6DAC3" stroke="#7A6550" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Subtle fold lines -->
+  <path d="M53 96 L48 164" stroke="#CBBBA0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M67 96 L72 164" stroke="#CBBBA0" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Tiny leaf tucked in twine -->
+  <path d="M74 88 C86 80, 96 86, 86 96 C78 96, 74 92, 74 88 Z" fill="#6D8B58" stroke="#465C37" stroke-width="1.4"/>
+</svg>

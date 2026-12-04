@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" fill="none">
+  <!-- Radiant luminous tail aura -->
+  <path d="M98 118 C134 128, 170 96, 162 56 C158 34, 134 22, 114 34 C126 42, 132 58, 118 76 C108 90, 96 102, 92 112 Z" fill="#FDE48B" opacity="0.45"/>
+  <path d="M95 116 C128 122, 158 92, 150 58 C145 40, 126 32, 112 42 C122 50, 124 64, 112 80 C104 92, 95 102, 91 110 Z" fill="#F6BC70"/>
+  <!-- Dark forest spirit body -->
+  <path d="M48 122 C44 102, 54 84, 70 80 C84 76, 98 86, 100 106 C101 116, 96 124, 88 126 L56 126 C50 126, 49 124, 48 122 Z" fill="#3B312C" stroke="#241D1A" stroke-width="2"/>
+  <!-- Head & tall pointed ears -->
+  <path d="M40 72 L30 40 L52 56 L64 42 L68 68 C72 78, 66 90, 54 90 C42 90, 36 82, 40 72 Z" fill="#3B312C" stroke="#241D1A" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Inner ear warm glow -->
+  <path d="M36 48 L48 58 L41 64 Z" fill="#F6BC70" opacity="0.8"/>
+  <!-- Glowing amber eye -->
+  <ellipse cx="47" cy="74" rx="3.4" ry="2.4" fill="#FFE28A"/>
+  <!-- Little paw -->
+  <path d="M58 118 Q62 128 54 128" stroke="#241D1A" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Sparkles around tail -->
+  <circle cx="152" cy="36" r="2.6" fill="#FFE89E"/>
+  <circle cx="166" cy="74" r="1.8" fill="#FFE89E"/>
+  <circle cx="122" cy="24" r="2.0" fill="#FFE89E"/>
+</svg>

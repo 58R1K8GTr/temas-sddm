@@ -1,0 +1,132 @@
+.pragma library
+
+function rawConfig(cfg, key) {
+    if (!cfg) {
+        return ""
+    }
+    if (typeof cfg.stringValue === "function") {
+        var v = cfg.stringValue(key)
+        return (v !== undefined && v !== null) ? String(v) : ""
+    }
+    var raw = cfg[key]
+    return (raw !== undefined && raw !== null) ? String(raw) : ""
+}
+
+function strConfig(cfg, key, fallback) {
+    var v = rawConfig(cfg, key).trim()
+    return v !== "" ? v : fallback
+}
+
+function intConfig(cfg, key, fallback) {
+    var v = rawConfig(cfg, key).trim()
+    if (v === "") {
+        return fallback
+    }
+    var n = parseInt(v, 10)
+    return isNaN(n) ? fallback : n
+}
+
+function realConfig(cfg, key, fallback) {
+    var v = rawConfig(cfg, key).trim()
+    if (v === "") {
+        return fallback
+    }
+    var n = parseFloat(v)
+    return isNaN(n) ? fallback : n
+}
+
+function boolConfig(cfg, key, fallback) {
+    var v = rawConfig(cfg, key).trim().toLowerCase()
+    if (v === "") {
+        return fallback
+    }
+    if (v === "true" || v === "1" || v === "yes" || v === "on") {
+        return true
+    }
+    if (v === "false" || v === "0" || v === "no" || v === "off") {
+        return false
+    }
+    return fallback
+}
+
+function isValidHex(value) {
+    if (value === undefined || value === null) {
+        return false
+    }
+    var s = String(value).trim()
+    if (s.charAt(0) === "#") {
+        s = s.slice(1)
+    }
+    return /^([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(s)
+}
+
+function normalizeHex(value, fallback) {
+    if (!isValidHex(value)) {
+        return fallback || "#F6BC70"
+    }
+    var s = String(value).trim()
+    if (s.charAt(0) === "#") {
+        s = s.slice(1)
+    }
+    if (s.length === 3) {
+        s = s.charAt(0) + s.charAt(0) +
+            s.charAt(1) + s.charAt(1) +
+            s.charAt(2) + s.charAt(2)
+    }
+    return "#" + s.toUpperCase()
+}
+
+function hexConfig(cfg, key, fallback) {
+    return normalizeHex(strConfig(cfg, key, fallback), normalizeHex(fallback))
+}
+
+function withAlpha(hex, alpha) {
+    var norm = normalizeHex(hex, "#000000").slice(1)
+    if (norm.length === 8) {
+        norm = norm.slice(2)
+    }
+    var a = Math.max(0, Math.min(255, Math.round(alpha * 255)))
+    var aHex = (a < 16 ? "0" : "") + a.toString(16).toUpperCase()
+    return "#" + aHex + norm
+}
+
+function resolveImageUrl(path) {
+    if (!path) {
+        return ""
+    }
+    var p = String(path).trim()
+    if (p === "") {
+        return ""
+    }
+    if (p.indexOf("://") !== -1) {
+        return p
+    }
+    if (p.charAt(0) === "/") {
+        return "file://" + p
+    }
+    return p
+}
+
+function cornerFiligreeSvg(hexColor) {
+    var c = normalizeHex(hexColor, "#F6BC70")
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' fill='none'>" +
+        "<path d='M8 72 L8 16 Q8 8 16 8 L72 8' stroke='" + c + "' stroke-width='2.4' stroke-linecap='round'/>" +
+        "<path d='M16 56 L16 20 Q16 16 20 16 L56 16' stroke='" + c + "' stroke-width='1.4' stroke-linecap='round' opacity='0.8'/>" +
+        "<path d='M8 38 C22 38, 28 28, 24 18 C16 20, 12 28, 8 38 Z' fill='" + c + "' opacity='0.88'/>" +
+        "<path d='M38 8 C38 22, 28 28, 18 24 C20 16, 28 12, 38 8 Z' fill='" + c + "' opacity='0.88'/>" +
+        "<circle cx='14' cy='14' r='3.2' fill='" + c + "'/>" +
+        "</svg>"
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg)
+}
+
+function butterflySvg(hexColor) {
+    var c = normalizeHex(hexColor, "#F6BC70")
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56' fill='none'>" +
+        "<path d='M31 24 C20 6, 4 10, 8 24 C10 31, 20 32, 31 28 Z' fill='" + c + "' opacity='0.92'/>" +
+        "<path d='M33 24 C44 6, 60 10, 56 24 C54 31, 44 32, 33 28 Z' fill='" + c + "' opacity='0.92'/>" +
+        "<path d='M31 30 C18 32, 12 44, 20 48 C27 50, 31 40, 31 30 Z' fill='" + c + "' opacity='0.74'/>" +
+        "<path d='M33 30 C46 32, 52 44, 44 48 C37 50, 33 40, 33 30 Z' fill='" + c + "' opacity='0.74'/>" +
+        "<rect x='30.5' y='18' width='3' height='20' rx='1.5' fill='" + c + "'/>" +
+        "</svg>"
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg)
+}
