@@ -11,6 +11,7 @@ Rectangle {
     property int cardRadius: 16
     property real surfaceOpacity: 0.90
     property bool showUserAvatar: true
+    property bool ignoreDefaultFaceIcon: true
     property bool showOrnaments: true
     property bool allowEmptyPassword: false
     property bool clearPasswordOnError: true
@@ -26,6 +27,13 @@ Rectangle {
         ? userRepeater.itemAt(selectedUserIndex).userIcon
         : ""
 
+    readonly property bool isCustomAvatarPath: ColorManager.isCustomUserIcon(root.selectedUserIcon, root.ignoreDefaultFaceIcon)
+    readonly property string resolvedAvatarUrl: isCustomAvatarPath ? ColorManager.resolveImageUrl(root.selectedUserIcon) : ""
+    readonly property bool hasCustomAvatar: resolvedAvatarUrl !== ""
+        && avatarProbe.status === Image.Ready
+        && avatarProbe.implicitWidth > 0
+        && avatarProbe.implicitHeight > 0
+
     property bool showPassword: false
     property bool loggingIn: false
     property bool hasError: false
@@ -40,6 +48,19 @@ Rectangle {
     color: ColorManager.withAlpha(root.themeState.surfaceColor, root.surfaceOpacity)
     border.width: 1.5
     border.color: root.hasError ? root.themeState.errorColor : root.themeState.borderColor
+
+    // Hidden image probe to load & measure user avatar before drawing inside circular Canvas
+    Image {
+        id: avatarProbe
+        visible: false
+        source: root.resolvedAvatarUrl
+        onStatusChanged: {
+            if (status === Image.Ready && root.resolvedAvatarUrl !== "") {
+                avatarCanvas.loadImage(source)
+            }
+            avatarCanvas.requestPaint()
+        }
+    }
 
     function focusPassword() {
         passwordInput.forceActiveFocus()
@@ -81,7 +102,9 @@ Rectangle {
         root.loggingIn = false
         root.hasError = false
         root.statusColor = root.themeState.successColor
-        root.statusMessage = "Bem-vinda de volta ao bosque..."
+        root.statusMessage = root.themeState.activeTheme === "viridia"
+            ? "Portal das águas verdes aberto..."
+            : "Bem-vinda de volta ao bosque..."
     }
 
     function submitLogin() {
@@ -105,7 +128,7 @@ Rectangle {
         root.loginSubmitted(user, pass)
     }
 
-    // Subtle inner golden frame line
+    // Subtle inner frame line
     Rectangle {
         anchors.fill: parent
         anchors.margins: 7
@@ -184,7 +207,7 @@ Rectangle {
             spacing: 8
 
             Rectangle {
-                width: 36
+                width: 34
                 height: 1
                 anchors.verticalCenter: parent.verticalCenter
                 color: root.themeState.accentColor
@@ -192,15 +215,17 @@ Rectangle {
             }
 
             Text {
-                text: "✦  PORTAL DO BOSQUE  ✦"
+                text: root.themeState.activeTheme === "viridia"
+                    ? "✦  SANTUÁRIO DOS ESPOROS  ✦"
+                    : "✦  PORTAL DO BOSQUE  ✦"
                 color: root.themeState.accentColor
                 font.family: root.fantasyFont
                 font.pixelSize: 10
-                font.letterSpacing: 1.8
+                font.letterSpacing: 1.6
             }
 
             Rectangle {
-                width: 36
+                width: 34
                 height: 1
                 anchors.verticalCenter: parent.verticalCenter
                 color: root.themeState.accentColor
@@ -223,27 +248,59 @@ Rectangle {
                 color: root.themeState.surfaceAltColor
                 border.width: 2
                 border.color: root.themeState.accentColor
-                clip: true
 
-                Image {
-                    id: avatarImg
+                // True circular clip via Canvas so user photos ALWAYS stay inside the circle
+                Canvas {
+                    id: avatarCanvas
                     anchors.fill: parent
-                    anchors.margins: 2
-                    source: ColorManager.resolveImageUrl(root.selectedUserIcon)
-                    fillMode: Image.PreserveAspectCrop
-                    visible: root.selectedUserIcon !== "" && status === Image.Ready
+                    anchors.margins: 3
+                    visible: root.hasCustomAvatar && isImageLoaded(root.resolvedAvatarUrl)
+                    antialiasing: true
+
+                    onImageLoaded: requestPaint()
+                    onWidthChanged: requestPaint()
+                    onHeightChanged: requestPaint()
+
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        var src = root.resolvedAvatarUrl
+                        if (!root.hasCustomAvatar || !isImageLoaded(src)) {
+                            return
+                        }
+                        var iw = avatarProbe.implicitWidth
+                        var ih = avatarProbe.implicitHeight
+                        if (iw <= 0 || ih <= 0) {
+                            return
+                        }
+                        var r = Math.min(width, height) / 2
+                        ctx.save()
+                        ctx.beginPath()
+                        ctx.arc(width / 2, height / 2, r, 0, Math.PI * 2)
+                        ctx.closePath()
+                        ctx.clip()
+
+                        var scale = Math.max(width / iw, height / ih)
+                        var dw = iw * scale
+                        var dh = ih * scale
+                        ctx.drawImage(src, (width - dw) / 2, (height - dh) / 2, dw, dh)
+                        ctx.restore()
+                    }
                 }
 
+                // Default theme avatar badge: ONLY shown when user has NO personal profile photo
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 3
                     radius: width / 2
                     color: root.themeState.accentColor
-                    visible: !avatarImg.visible
+                    visible: !avatarCanvas.visible
 
                     Text {
                         anchors.centerIn: parent
-                        text: root.selectedRealName !== "" ? root.selectedRealName.charAt(0).toUpperCase() : "A"
+                        text: root.selectedRealName !== ""
+                            ? root.selectedRealName.charAt(0).toUpperCase()
+                            : (root.themeState.activeTheme === "viridia" ? "V" : "A")
                         color: root.themeState.accentTextColor
                         font.family: root.fantasyFont
                         font.pixelSize: 30

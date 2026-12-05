@@ -4,41 +4,46 @@ import "../utils/ColorManager.js" as ColorManager
 QtObject {
     id: theme
 
-    property color bgColor: "#1D1813"
-    property color surfaceColor: "#26201A"
-    property color surfaceAltColor: "#342C24"
-    property color textColor: "#F2E8D9"
-    property color subtextColor: "#C4B49C"
-    property color borderColor: "#5A4A39"
-    property color accentColor: "#F6BC70"
-    property color accentSecondaryColor: "#8BA870"
-    property color accentTextColor: "#1D1813"
-    property color errorColor: "#E06C75"
-    property color warningColor: "#F0C674"
-    property color successColor: "#98C379"
+    property string activeTheme: "aurelia"
 
-    property color notePaperColor: "#F4EBD9"
-    property color notePaperLineColor: "#D8CBB2"
-    property color noteInkColor: "#3A2B20"
-    property color noteAccentInkColor: "#8C4A2F"
+    property color bgColor: "#18120C"
+    property color surfaceColor: "#251E17"
+    property color surfaceAltColor: "#302921"
+    property color textColor: "#EDE0D4"
+    property color subtextColor: "#D3C4B4"
+    property color borderColor: "#504539"
+    property color accentColor: "#F6BC70"
+    property color accentSecondaryColor: "#BACD9F"
+    property color accentTextColor: "#462A00"
+    property color errorColor: "#FFB4AB"
+    property color warningColor: "#DEC2A2"
+    property color successColor: "#BACD9F"
+
+    property color notePaperColor: "#F7E9D1"
+    property color notePaperLineColor: "#D7C9B3"
+    property color noteInkColor: "#211A13"
+    property color noteAccentInkColor: "#815512"
 
     function loadFromConfig(cfg) {
-        theme.bgColor = ColorManager.hexConfig(cfg, "bgColor", "#1d1813")
-        theme.surfaceColor = ColorManager.hexConfig(cfg, "surfaceColor", "#26201a")
-        theme.surfaceAltColor = ColorManager.hexConfig(cfg, "surfaceAltColor", "#342c24")
-        theme.textColor = ColorManager.hexConfig(cfg, "textColor", "#f2e8d9")
-        theme.subtextColor = ColorManager.hexConfig(cfg, "subtextColor", "#c4b49c")
-        theme.borderColor = ColorManager.hexConfig(cfg, "borderColor", "#5a4a39")
-        theme.accentColor = ColorManager.hexConfig(cfg, "accentColor", "#f6bc70")
-        theme.accentSecondaryColor = ColorManager.hexConfig(cfg, "accentSecondaryColor", "#8ba870")
-        theme.accentTextColor = ColorManager.hexConfig(cfg, "accentTextColor", "#1d1813")
-        theme.errorColor = ColorManager.hexConfig(cfg, "errorColor", "#e06c75")
-        theme.warningColor = ColorManager.hexConfig(cfg, "warningColor", "#f0c674")
-        theme.successColor = ColorManager.hexConfig(cfg, "successColor", "#98c379")
+        var t = ColorManager.resolveActiveTheme(cfg)
+        theme.activeTheme = t
 
-        theme.notePaperColor = ColorManager.hexConfig(cfg, "notePaperColor", "#f4ebd9")
-        theme.notePaperLineColor = ColorManager.hexConfig(cfg, "notePaperLineColor", "#d8cbb2")
-        theme.noteInkColor = ColorManager.hexConfig(cfg, "noteInkColor", "#3a2b20")
-        theme.noteAccentInkColor = ColorManager.hexConfig(cfg, "noteAccentInkColor", "#8c4a2f")
+        theme.bgColor = ColorManager.themeHex(cfg, t, "bgColor", "#18120C")
+        theme.surfaceColor = ColorManager.themeHex(cfg, t, "surfaceColor", "#251E17")
+        theme.surfaceAltColor = ColorManager.themeHex(cfg, t, "surfaceAltColor", "#302921")
+        theme.textColor = ColorManager.themeHex(cfg, t, "textColor", "#EDE0D4")
+        theme.subtextColor = ColorManager.themeHex(cfg, t, "subtextColor", "#D3C4B4")
+        theme.borderColor = ColorManager.themeHex(cfg, t, "borderColor", "#504539")
+        theme.accentColor = ColorManager.themeHex(cfg, t, "accentColor", "#F6BC70")
+        theme.accentSecondaryColor = ColorManager.themeHex(cfg, t, "accentSecondaryColor", "#BACD9F")
+        theme.accentTextColor = ColorManager.themeHex(cfg, t, "accentTextColor", "#462A00")
+        theme.errorColor = ColorManager.themeHex(cfg, t, "errorColor", "#FFB4AB")
+        theme.warningColor = ColorManager.themeHex(cfg, t, "warningColor", "#DEC2A2")
+        theme.successColor = ColorManager.themeHex(cfg, t, "successColor", "#BACD9F")
+
+        theme.notePaperColor = ColorManager.themeHex(cfg, t, "notePaperColor", "#F7E9D1")
+        theme.notePaperLineColor = ColorManager.themeHex(cfg, t, "notePaperLineColor", "#D7C9B3")
+        theme.noteInkColor = ColorManager.themeHex(cfg, t, "noteInkColor", "#211A13")
+        theme.noteAccentInkColor = ColorManager.themeHex(cfg, t, "noteAccentInkColor", "#815512")
     }
 }

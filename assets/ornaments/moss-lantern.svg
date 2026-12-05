@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 170" fill="none">
+  <!-- Thin hanging cord -->
+  <path d="M55 0 L55 38" stroke="#6D8268" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="55" cy="42" r="5" stroke="#4D5E49" stroke-width="2.5" fill="none"/>
+  <!-- Lantern roof -->
+  <path d="M26 62 L55 44 L84 62 Z" fill="#2A362A" stroke="#182018" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Moss tuft on roof -->
+  <path d="M34 56 C40 46, 52 46, 58 53 C64 47, 74 50, 77 58" stroke="#76A36D" stroke-width="4" stroke-linecap="round"/>
+  <!-- Glowing glass chamber -->
+  <rect x="33" y="62" width="44" height="58" rx="6" fill="#223022" stroke="#182018" stroke-width="2.2"/>
+  <rect x="38" y="67" width="34" height="48" rx="4" fill="#B9E39D" opacity="0.88"/>
+  <!-- Inner spirit flame -->
+  <ellipse cx="55" cy="92" rx="9" ry="15" fill="#F4F2DF"/>
+  <ellipse cx="55" cy="94" rx="5" ry="9" fill="#FFFFFF"/>
+  <!-- Lantern iron bars -->
+  <line x1="48" y1="62" x2="48" y2="120" stroke="#222C22" stroke-width="2"/>
+  <line x1="62" y1="62" x2="62" y2="120" stroke="#222C22" stroke-width="2"/>
+  <!-- Lantern base -->
+  <rect x="29" y="120" width="52" height="10" rx="4" fill="#2A362A" stroke="#182018" stroke-width="2"/>
+  <path d="M49 130 Q55 140 61 130" stroke="#2A362A" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

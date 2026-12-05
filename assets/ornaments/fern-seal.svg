@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Organic sage-moss wax seal -->
+  <path d="M32 6 C41 5, 51 11, 55 20 C59 29, 57 42, 49 50 C41 57, 27 59, 18 53 C9 47, 5 35, 8 24 C11 13, 22 7, 32 6 Z" fill="#466945" stroke="#2B422A" stroke-width="2"/>
+  <circle cx="32" cy="32" r="18" fill="#568055" stroke="#2F4A2E" stroke-width="1.6"/>
+  <!-- Embossed mushroom silhouette -->
+  <path d="M22 33 C23 23, 28 19, 32 19 C36 19, 41 23, 42 33 Z" fill="#E8F2DF"/>
+  <rect x="29.5" y="33" width="5" height="11" rx="2" fill="#E8F2DF"/>
+</svg>

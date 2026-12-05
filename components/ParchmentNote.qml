@@ -227,7 +227,7 @@ Item {
             }
         }
 
-        // Wax seal + pressed blossom pinning the loose sheet at the top-right corner
+        // Wax seal pinning the loose sheet at the top-right corner (themed per activeTheme)
         Image {
             anchors.top: paperSheet.top
             anchors.right: paperSheet.right
@@ -235,7 +235,9 @@ Item {
             anchors.rightMargin: 22
             width: 44
             height: 44
-            source: "../assets/ornaments/wax-seal.svg"
+            source: root.themeState.activeTheme === "viridia"
+                ? "../assets/ornaments/fern-seal.svg"
+                : "../assets/ornaments/wax-seal.svg"
             fillMode: Image.PreserveAspectFit
             smooth: true
         }

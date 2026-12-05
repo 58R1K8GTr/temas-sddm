@@ -6,108 +6,100 @@ Item {
 
     required property var themeState
 
-    // Top-left mossy branch + hanging cloth spirit charm
-    Item {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        width: 340
-        height: 240
+    readonly property bool isViridia: root.themeState.activeTheme === "viridia"
 
-        Image {
-            id: leftBranch
+    // =========================================================================
+    // VIRIDIA ORNAMENTS (Swaying moss lantern & glowing mushroom cluster)
+    // =========================================================================
+    Item {
+        visible: root.isViridia
+        anchors.fill: parent
+
+        // Top-left hanging woodland lantern
+        Item {
             anchors.top: parent.top
             anchors.left: parent.left
-            width: 320
-            height: 160
-            source: "../assets/ornaments/branch-vine.svg"
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            opacity: 0.92
+            anchors.leftMargin: 44
+            width: 96
+            height: 150
+
+            // Soft lantern halo
+            Rectangle {
+                x: 16
+                y: 48
+                width: 64
+                height: 64
+                radius: 32
+                color: root.themeState.accentColor
+                opacity: 0.16
+
+                SequentialAnimation on opacity {
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 0.28; duration: 2200; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0.12; duration: 2200; easing.type: Easing.InOutSine }
+                }
+            }
+
+            Image {
+                anchors.fill: parent
+                source: "../assets/ornaments/moss-lantern.svg"
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                transformOrigin: Item.Top
+
+                SequentialAnimation on rotation {
+                    loops: Animation.Infinite
+                    NumberAnimation { from: -3.2; to: 3.2; duration: 3400; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 3.2; to: -3.2; duration: 3400; easing.type: Easing.InOutSine }
+                }
+            }
         }
 
-        // Dangling forest spirit doll swaying softly from the branch
-        Image {
-            id: spiritCharm
-            x: 158
-            y: 34
-            width: 68
-            height: 114
-            source: "../assets/ornaments/spirit-charm.svg"
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            transformOrigin: Item.Top
+        // Bottom-left glowing forest mushrooms
+        Item {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.bottomMargin: 64
+            anchors.leftMargin: 28
+            width: 136
+            height: 120
+            visible: root.width >= 900
 
-            SequentialAnimation on rotation {
-                loops: Animation.Infinite
-                NumberAnimation { from: -4.0; to: 4.0; duration: 3200; easing.type: Easing.InOutSine }
-                NumberAnimation { from: 4.0; to: -4.0; duration: 3200; easing.type: Easing.InOutSine }
+            Rectangle {
+                x: 22
+                y: 18
+                width: 90
+                height: 70
+                radius: 35
+                color: root.themeState.accentSecondaryColor
+                opacity: 0.14
+
+                SequentialAnimation on opacity {
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 0.26; duration: 2600; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0.10; duration: 2600; easing.type: Easing.InOutSine }
+                }
+            }
+
+            Image {
+                anchors.fill: parent
+                source: "../assets/ornaments/mushroom-cluster.svg"
+                fillMode: Image.PreserveAspectFit
+                smooth: true
             }
         }
     }
 
-    // Top-right mirrored mossy branch
+    // =========================================================================
+    // SUBTLE FLOATING BUTTERFLY (shared light touch for both Aurelia & Viridia)
+    // =========================================================================
     Item {
         anchors.top: parent.top
         anchors.right: parent.right
-        width: 320
-        height: 160
-
-        Image {
-            anchors.fill: parent
-            source: "../assets/ornaments/branch-vine.svg"
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            opacity: 0.88
-            transform: Scale {
-                origin.x: 160
-                xScale: -1
-            }
-        }
-    }
-
-    // Bottom-left luminous forest spirit fox/squirrel perched near the corner
-    Item {
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.bottomMargin: 64
-        anchors.leftMargin: 28
-        width: 144
-        height: 120
-        visible: root.width >= 900
-
-        // Ambient golden tail glow
-        Rectangle {
-            x: 68
-            y: 16
-            width: 68
-            height: 68
-            radius: 34
-            color: root.themeState.accentColor
-            opacity: 0.16
-
-            SequentialAnimation on opacity {
-                loops: Animation.Infinite
-                NumberAnimation { to: 0.28; duration: 2200; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0.12; duration: 2200; easing.type: Easing.InOutSine }
-            }
-        }
-
-        Image {
-            anchors.fill: parent
-            source: "../assets/ornaments/spirit-fox.svg"
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-        }
-    }
-
-    // Floating forest butterfly near upper-right area
-    Item {
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.topMargin: 132
-        anchors.rightMargin: 74
-        width: 42
-        height: 36
+        anchors.topMargin: 126
+        anchors.rightMargin: 72
+        width: 40
+        height: 34
         rotation: -14
         visible: root.width >= 760
 
@@ -115,14 +107,14 @@ Item {
             anchors.fill: parent
             source: ColorManager.butterflySvg(root.themeState.accentColor)
             fillMode: Image.PreserveAspectFit
-            opacity: 0.90
+            opacity: 0.88
             smooth: true
         }
 
         SequentialAnimation on y {
             loops: Animation.Infinite
-            NumberAnimation { to: 124; duration: 2400; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 132; duration: 2400; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 118; duration: 2400; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 126; duration: 2400; easing.type: Easing.InOutSine }
         }
     }
 }

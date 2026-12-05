@@ -1,5 +1,50 @@
 .pragma library
 
+var THEME_DEFAULTS = {
+    aurelia: {
+        backgroundImage: "wallhaven-ey5pro_1920x1080.png",
+        bgColor: "#18120C",
+        surfaceColor: "#251E17",
+        surfaceAltColor: "#302921",
+        textColor: "#EDE0D4",
+        subtextColor: "#D3C4B4",
+        borderColor: "#504539",
+        accentColor: "#F6BC70",
+        accentSecondaryColor: "#BACD9F",
+        accentTextColor: "#462A00",
+        errorColor: "#FFB4AB",
+        warningColor: "#DEC2A2",
+        successColor: "#BACD9F",
+        notePaperColor: "#F7E9D1",
+        notePaperLineColor: "#D7C9B3",
+        noteInkColor: "#211A13",
+        noteAccentInkColor: "#815512",
+        noteTitle: "Diário do Bosque",
+        noteSubtitle: "Que a luz guie seus passos"
+    },
+    viridia: {
+        backgroundImage: "wallhaven-jexerw_1920x1080.png",
+        bgColor: "#101711",
+        surfaceColor: "#19231A",
+        surfaceAltColor: "#233124",
+        textColor: "#E7F0E2",
+        subtextColor: "#9EB59A",
+        borderColor: "#3F5841",
+        accentColor: "#98D48B",
+        accentSecondaryColor: "#F4F0DC",
+        accentTextColor: "#101711",
+        errorColor: "#E57C7C",
+        warningColor: "#E9D38C",
+        successColor: "#98D48B",
+        notePaperColor: "#EDF3E6",
+        notePaperLineColor: "#C8D8BE",
+        noteInkColor: "#1F2E22",
+        noteAccentInkColor: "#4A7347",
+        noteTitle: "Crônicas dos Esporos",
+        noteSubtitle: "Santuário das águas verdes"
+    }
+}
+
 function rawConfig(cfg, key) {
     if (!cfg) {
         return ""
@@ -49,6 +94,34 @@ function boolConfig(cfg, key, fallback) {
     return fallback
 }
 
+function resolveActiveTheme(cfg) {
+    var name = strConfig(cfg, "theme", "aurelia").toLowerCase()
+    if (THEME_DEFAULTS[name]) {
+        return name
+    }
+    return "aurelia"
+}
+
+function themeKey(themeName, fieldName) {
+    return themeName + fieldName.charAt(0).toUpperCase() + fieldName.slice(1)
+}
+
+function themeStr(cfg, themeName, fieldName, fallback) {
+    var globalVal = rawConfig(cfg, fieldName).trim()
+    if (globalVal !== "") {
+        return globalVal
+    }
+    var themedVal = rawConfig(cfg, themeKey(themeName, fieldName)).trim()
+    if (themedVal !== "") {
+        return themedVal
+    }
+    var preset = THEME_DEFAULTS[themeName] || THEME_DEFAULTS.aurelia
+    if (preset && preset[fieldName] !== undefined) {
+        return preset[fieldName]
+    }
+    return fallback
+}
+
 function isValidHex(value) {
     if (value === undefined || value === null) {
         return false
@@ -76,8 +149,9 @@ function normalizeHex(value, fallback) {
     return "#" + s.toUpperCase()
 }
 
-function hexConfig(cfg, key, fallback) {
-    return normalizeHex(strConfig(cfg, key, fallback), normalizeHex(fallback))
+function themeHex(cfg, themeName, fieldName, fallback) {
+    var v = themeStr(cfg, themeName, fieldName, fallback)
+    return normalizeHex(v, normalizeHex(fallback))
 }
 
 function withAlpha(hex, alpha) {
@@ -105,6 +179,23 @@ function resolveImageUrl(path) {
         return "file://" + p
     }
     return p
+}
+
+function isCustomUserIcon(iconPath, ignoreDefaultSddmFace) {
+    if (!iconPath) {
+        return false
+    }
+    var p = String(iconPath).trim()
+    if (p === "") {
+        return false
+    }
+    if (ignoreDefaultSddmFace) {
+        // SDDM assigns /usr/share/sddm/faces/.face.icon when no personal avatar exists
+        if (p.indexOf("/usr/share/sddm/faces/.face.icon") !== -1 || p === ".face.icon") {
+            return false
+        }
+    }
+    return true
 }
 
 function cornerFiligreeSvg(hexColor) {

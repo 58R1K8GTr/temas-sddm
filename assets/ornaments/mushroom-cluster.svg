@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 150" fill="none">
+  <!-- Soft ground moss patch -->
+  <ellipse cx="86" cy="134" rx="62" ry="11" fill="#3D593A" opacity="0.85"/>
+  <!-- Tall glowing cream mushroom -->
+  <path d="M74 132 C72 104, 75 76, 80 54 L90 54 C87 78, 86 104, 88 132 Z" fill="#DCE8D2" stroke="#4D6648" stroke-width="2"/>
+  <path d="M56 62 C58 32, 74 20, 86 20 C98 20, 114 32, 116 62 Q86 68 56 62 Z" fill="#F4F2DF" stroke="#62805C" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Medium side mushroom -->
+  <path d="M44 134 C43 116, 46 100, 50 88 L56 88 C54 102, 53 118, 54 134 Z" fill="#D5E3C9" stroke="#4D6648" stroke-width="1.8"/>
+  <path d="M32 94 C35 76, 45 68, 53 68 C61 68, 70 76, 72 94 Q52 98 32 94 Z" fill="#EEF2DF" stroke="#62805C" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Tiny right mushroom -->
+  <path d="M116 134 C116 120, 118 110, 121 102 L126 102 C125 112, 124 122, 125 134 Z" fill="#D5E3C9" stroke="#4D6648" stroke-width="1.6"/>
+  <path d="M108 106 C110 92, 117 86, 123 86 C130 86, 136 92, 138 106 Q123 110 108 106 Z" fill="#F4F2DF" stroke="#62805C" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Floating glowing spores -->
+  <circle cx="48" cy="46" r="3" fill="#B9E39D"/>
+  <circle cx="128" cy="54" r="2.4" fill="#F4F2DF"/>
+  <circle cx="106" cy="24" r="2.2" fill="#B9E39D"/>
+</svg>

@@ -1,8 +1,8 @@
 [SddmGreeterTheme]
-Name=Aurelia
-Description=Tema SDDM de fantasia silvestre com folha de bloco de notas manuscrita, adornos mágicos e sincronização de cores via Matugen.
+Name=Temas SDDM Fantasia (Aurelia & Viridia)
+Description=Coleção de temas SDDM de fantasia silvestre (Aurelia e Viridia) com bloco de notas manuscrito, vaga-lumes e sincronização via Matugen.
 Author=Custom
-Version=1.0
+Version=2.0
 MainScript=Main.qml
 Theme-Id=aurelia
 QtVersion=6
