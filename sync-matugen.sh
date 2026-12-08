@@ -6,6 +6,7 @@ CONF_FILE="$SCRIPT_DIR/theme.conf"
 MODE="dark"
 SOURCE_INDEX="0"
 OVERRIDE_IMAGE=""
+OVERRIDE_THEME=""
 SET_WALLPAPER=false
 DRY_RUN=false
 
@@ -14,12 +15,13 @@ usage() {
 Uso: ./sync-matugen.sh [opções]
 
 Gera e aplica cores hexadecimais no theme.conf usando o Matugen a partir da
-imagem configurada em backgroundImage (ou defaultBackground, se vazia).
+imagem configurada para o tema ativo (aurelia ou viridia).
 
 Opções:
   --file <caminho>            Caminho do theme.conf (padrão: ./theme.conf)
+  --theme <aurelia|viridia>   Tema alvo a atualizar (padrão: tema definido em theme=)
   --image <caminho>           Usa esta imagem em vez da definida no theme.conf
-  --set-wallpaper             Também grava --image em backgroundImage no theme.conf
+  --set-wallpaper             Também grava --image como papel de parede do tema alvo
   --mode <dark|light>         Esquema do Matugen: dark (padrão) ou light
   --source-color-index <n>    Índice da cor fonte do Matugen (padrão: 0)
   --dry-run                   Mostra as cores geradas sem alterar o theme.conf
@@ -27,8 +29,8 @@ Opções:
 
 Exemplos:
   ./sync-matugen.sh
-  ./sync-matugen.sh --image ./wallhaven-ey5pro_1920x1080.png --set-wallpaper
-  ./sync-matugen.sh --mode light --dry-run
+  ./sync-matugen.sh --theme viridia
+  ./sync-matugen.sh --image ./minha-imagem.png --set-wallpaper
 EOF
 }
 
@@ -36,6 +38,10 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --file)
             CONF_FILE="$2"
+            shift 2
+            ;;
+        --theme)
+            OVERRIDE_THEME="${2,,}"
             shift 2
             ;;
         --image)
@@ -112,13 +118,20 @@ resolve_path() {
     fi
 }
 
+ACTIVE_THEME="${OVERRIDE_THEME:-$(read_conf_key "theme")}"
+ACTIVE_THEME="${ACTIVE_THEME,,}"
+[[ -z "$ACTIVE_THEME" ]] && ACTIVE_THEME="aurelia"
+
 IMAGE_PATH=""
 if [[ -n "$OVERRIDE_IMAGE" ]]; then
     IMAGE_PATH="$(resolve_path "$OVERRIDE_IMAGE")"
 else
-    USER_BG="$(read_conf_key "backgroundImage")"
-    if [[ -n "$USER_BG" ]]; then
-        IMAGE_PATH="$(resolve_path "$USER_BG")"
+    GLOBAL_BG="$(read_conf_key "backgroundImage")"
+    THEMED_BG="$(read_conf_key "${ACTIVE_THEME}BackgroundImage")"
+    if [[ -n "$GLOBAL_BG" ]]; then
+        IMAGE_PATH="$(resolve_path "$GLOBAL_BG")"
+    elif [[ -n "$THEMED_BG" ]]; then
+        IMAGE_PATH="$(resolve_path "$THEMED_BG")"
     else
         DEFAULT_BG="$(read_conf_key "defaultBackground")"
         [[ -z "$DEFAULT_BG" ]] && DEFAULT_BG="assets/default-bg.png"
@@ -131,15 +144,16 @@ if [[ -z "$IMAGE_PATH" || ! -f "$IMAGE_PATH" ]]; then
     exit 1
 fi
 
+echo "Tema alvo: $ACTIVE_THEME"
 echo "Executando: matugen image \"$IMAGE_PATH\" --dry-run --json hex --source-color-index $SOURCE_INDEX"
 MATUGEN_JSON="$(matugen image "$IMAGE_PATH" --dry-run --json hex --source-color-index "$SOURCE_INDEX")"
 
-python3 - "$MATUGEN_JSON" "$CONF_FILE" "$MODE" "$DRY_RUN" "$SET_WALLPAPER" "$IMAGE_PATH" <<'PYEOF'
+python3 - "$MATUGEN_JSON" "$CONF_FILE" "$MODE" "$DRY_RUN" "$SET_WALLPAPER" "$IMAGE_PATH" "$ACTIVE_THEME" <<'PYEOF'
 import json
 import re
 import sys
 
-raw_json, conf_file, mode, dry_run_str, set_wall_str, image_path = sys.argv[1:7]
+raw_json, conf_file, mode, dry_run_str, set_wall_str, image_path, theme_prefix = sys.argv[1:8]
 dry_run = dry_run_str.lower() == "true"
 set_wallpaper = set_wall_str.lower() == "true"
 
@@ -167,29 +181,29 @@ def mix_hex(h1, h2, t):
     b = round(b1 + (b2 - b1) * t)
     return f"#{r:02x}{g:02x}{b:02x}"
 
-# Extract theme palette from Matugen Material 3 tokens
-updates = {
-    "bgColor": pick("background"),
-    "surfaceColor": pick("surface_container"),
-    "surfaceAltColor": pick("surface_container_high"),
-    "textColor": pick("on_surface"),
-    "subtextColor": pick("on_surface_variant"),
-    "borderColor": pick("outline_variant"),
-    "accentColor": pick("primary"),
-    "accentSecondaryColor": pick("tertiary"),
-    "accentTextColor": pick("on_primary"),
-    "errorColor": pick("error"),
-    "warningColor": pick("secondary"),
-    "successColor": pick("tertiary"),
-    # Keep the loose notepad sheet looking like warm tinted paper with dark readable ink
-    "notePaperColor": mix_hex("#f5ecd9", pick("primary_container", "light"), 0.22),
-    "notePaperLineColor": mix_hex("#d9ccb3", pick("outline_variant", "light"), 0.35),
-    "noteInkColor": pick("on_surface", "light"),
-    "noteAccentInkColor": pick("primary", "light"),
+base_tokens = {
+    "BgColor": pick("background"),
+    "SurfaceColor": pick("surface_container"),
+    "SurfaceAltColor": pick("surface_container_high"),
+    "TextColor": pick("on_surface"),
+    "SubtextColor": pick("on_surface_variant"),
+    "BorderColor": pick("outline_variant"),
+    "AccentColor": pick("primary"),
+    "AccentSecondaryColor": pick("tertiary"),
+    "AccentTextColor": pick("on_primary"),
+    "ErrorColor": pick("error"),
+    "WarningColor": pick("secondary"),
+    "SuccessColor": pick("tertiary"),
+    "NotePaperColor": mix_hex("#f5ecd9", pick("primary_container", "light"), 0.22),
+    "NotePaperLineColor": mix_hex("#d9ccb3", pick("outline_variant", "light"), 0.35),
+    "NoteInkColor": pick("on_surface", "light"),
+    "NoteAccentInkColor": pick("primary", "light"),
 }
 
+updates = {f"{theme_prefix}{suffix}": val for suffix, val in base_tokens.items()}
+
 if set_wallpaper:
-    updates["backgroundImage"] = image_path
+    updates[f"{theme_prefix}BackgroundImage"] = image_path
 
 for k, v in updates.items():
     print(f"  {k}={v}")
@@ -221,5 +235,5 @@ for k, v in updates.items():
 with open(conf_file, "w", encoding="utf-8") as f:
     f.writelines(new_lines)
 
-print(f"\nCores sincronizadas com sucesso em: {conf_file}")
+print(f"\nCores do tema '{theme_prefix}' sincronizadas com sucesso em: {conf_file}")
 PYEOF

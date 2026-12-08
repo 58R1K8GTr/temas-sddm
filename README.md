@@ -1,40 +1,42 @@
-# Aurelia — Tema SDDM de Fantasia Silvestre
+# Temas SDDM de Fantasia — Aurelia & Viridia
 
-Tema SDDM (Qt 6 / QML) inspirado em fantasia silvestre, com **folha solta de bloco de notas em escrita manual** para horas e data, adereços encantados (galhos com musgo e flores brancas, boneco talismã pendurado com movimento suave, espírito raposa luminosa, borboletas, selo de cera e vaga-lumes dourados) e **configuração exclusiva via `theme.conf` ou Matugen**.
+Coleção de temas SDDM (Qt 6 / QML) inspirados em fantasia silvestre, alternáveis diretamente pelo arquivo [`theme.conf`](theme.conf) e com suporte à extração automática de paleta via Matugen.
 
-## Destaques
+## Temas disponíveis
 
-- **Folha de bloco de notas solta**: papel pautado inclinado com perfuração de caderno, selo de cera, flor prensada e tipografia manuscrita ([assets/fonts/Seagram_tfb.ttf](assets/fonts/Seagram_tfb.ttf)) exibindo hora e data.
-- **Adereços de fantasia**: galhos com musgo, talismã pendurado oscilando suavemente, espírito luminoso da floresta, borboletas e vaga-lumes animados.
-- **Controle exclusivo por configuração**: cores hexadecimais e papel de parede são definidos apenas em [`theme.conf`](theme.conf) (sem controles na tela de login).
-- **Papel de parede sem sobreposição**: quando `backgroundImage` está vazio (ou inválido), apenas a imagem padrão ([assets/default-bg.png](assets/default-bg.png)) é exibida; quando o usuário informa uma imagem válida em `backgroundImage`, a imagem padrão é ocultada completamente.
-- **Sincronização automática com Matugen**: [`sync-matugen.sh`](sync-matugen.sh) extrai as cores da imagem configurada (ou passada por parâmetro) usando `matugen image ... --dry-run --json hex --source-color-index 0` e atualiza o [`theme.conf`](theme.conf).
+1. **`aurelia`** *(tema ativo padrão)*
+   - **Papel de parede principal**: `wallhaven-ey5pro_1920x1080.png`
+   - **Visual**: 28 vaga-lumes cintilantes que aparecem e somem suavemente pelo bosque, folha solta de bloco de notas manuscrita ([assets/fonts/Seagram_tfb.ttf](assets/fonts/Seagram_tfb.ttf)) com selo de cera e flor prensada, além do cartão de login estilo grimório em [assets/fonts/Cinzel.ttf](assets/fonts/Cinzel.ttf).
+2. **`viridia`**
+   - **Papel de parede principal**: `wallhaven-jexerw_1920x1080.png`
+   - **Visual**: lanterna rústica balançando suavemente, cogumelos luminosos da floresta, selo verde-musgo no bloco de notas, esporos cintilantes e paleta verde-sálvia harmonizada com o riacho encantado.
 
-## Como alterar cores e papel de parede
+## Como trocar de tema ou personalizar cores
 
-Edite o arquivo [`theme.conf`](theme.conf):
+Edite [`theme.conf`](theme.conf):
 
 ```ini
-backgroundImage=/caminho/completo/sua-imagem.png
+# Troque entre aurelia e viridia:
+theme=aurelia
 ```
 
-Ou sincronize automaticamente as cores com a imagem usando o Matugen:
+- **Papel de parede**: por padrão, cada tema usa sua imagem principal (`aureliaBackgroundImage` / `viridiaBackgroundImage`). Se ambos e `backgroundImage` estiverem vazios (ou falharem), exibe apenas [`assets/default-bg.png`](assets/default-bg.png).
+- **Avatar do usuário**: se o usuário possuir foto de perfil real, ela é recortada perfeitamente dentro do círculo via `Canvas`. Quando o usuário não tem foto pessoal (ou o SDDM envia apenas `/usr/share/sddm/faces/.face.icon`), o tema exibe apenas seu brasão circular padrão, sem sobreposição.
+
+## Sincronização com Matugen
 
 ```bash
-# Usa a imagem definida em backgroundImage (ou assets/default-bg.png se estiver vazio)
+# Atualiza as cores do tema ativo no theme.conf usando a imagem dele
 ./sync-matugen.sh
 
-# Ou informa uma imagem e já define como papel de parede no theme.conf
-./sync-matugen.sh --image /caminho/para/sua-imagem.png --set-wallpaper
-
-# Apenas pré-visualizar as cores sem salvar
-./sync-matugen.sh --dry-run
+# Ou especifica o tema alvo
+./sync-matugen.sh --theme viridia
 ```
 
 ## Pré-visualização e instalação
 
 ```bash
-# Testar na janela do sddm-greeter-qt6
+# Testar em janela antes de instalar
 ./preview.sh
 
 # Instalar localmente (~/.local/share/sddm/themes/aurelia)

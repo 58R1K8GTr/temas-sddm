@@ -21,18 +21,21 @@ Item {
         source: "assets/fonts/Cinzel.ttf"
     }
 
-    property string configuredHandwriting: ColorManager.strConfig(config, "handwritingFont", "")
-    property string configuredFantasy: ColorManager.strConfig(config, "fantasyFont", "")
+    property var cfg: typeof config !== "undefined" ? config : null
+    property string activeTheme: ColorManager.resolveActiveTheme(cfg)
+
+    property string configuredHandwriting: ColorManager.strConfig(cfg, "handwritingFont", "")
+    property string configuredFantasy: ColorManager.strConfig(cfg, "fantasyFont", "")
     property string handwritingFont: (configuredHandwriting !== "" && configuredHandwriting !== "Seagram tfb")
         ? configuredHandwriting
         : (embeddedHandwritingFont.status === FontLoader.Ready ? embeddedHandwritingFont.name : "Liberation Serif")
     property string fantasyFont: (configuredFantasy !== "" && configuredFantasy !== "Cinzel")
         ? configuredFantasy
         : (embeddedFantasyFont.status === FontLoader.Ready ? embeddedFantasyFont.name : "Liberation Serif")
-    property string uiFont: ColorManager.strConfig(config, "uiFont", "Adwaita Sans")
+    property string uiFont: ColorManager.strConfig(cfg, "uiFont", "Adwaita Sans")
 
-    property string rawUserBackground: ColorManager.strConfig(config, "backgroundImage", "")
-    property string rawDefaultBackground: ColorManager.strConfig(config, "defaultBackground", "assets/default-bg.png")
+    property string rawUserBackground: ColorManager.themeStr(cfg, activeTheme, "backgroundImage", "")
+    property string rawDefaultBackground: ColorManager.strConfig(cfg, "defaultBackground", "assets/default-bg.png")
     property string userBackgroundImage: rawUserBackground === ""
         ? ""
         : (rawUserBackground.indexOf("://") !== -1
@@ -43,25 +46,26 @@ Item {
         : (rawDefaultBackground.indexOf("://") !== -1
             ? rawDefaultBackground
             : (rawDefaultBackground.charAt(0) === "/" ? ("file://" + rawDefaultBackground) : Qt.resolvedUrl(rawDefaultBackground)))
-    property real overlayOpacity: ColorManager.realConfig(config, "overlayOpacity", 0.22)
+    property real overlayOpacity: ColorManager.realConfig(cfg, "overlayOpacity", 0.20)
 
-    property string noteTitle: ColorManager.strConfig(config, "noteTitle", "Diário do Bosque")
-    property string noteSubtitle: ColorManager.strConfig(config, "noteSubtitle", "Que a luz guie seus passos")
-    property real noteRotation: ColorManager.realConfig(config, "noteRotation", -2.8)
-    property bool use24hClock: ColorManager.boolConfig(config, "use24hClock", true)
+    property string noteTitle: ColorManager.themeStr(cfg, activeTheme, "noteTitle", "Diário do Bosque")
+    property string noteSubtitle: ColorManager.themeStr(cfg, activeTheme, "noteSubtitle", "Que a luz guie seus passos")
+    property real noteRotation: ColorManager.realConfig(cfg, "noteRotation", -2.8)
+    property bool use24hClock: ColorManager.boolConfig(cfg, "use24hClock", true)
 
-    property bool showNotepadClock: ColorManager.boolConfig(config, "showNotepadClock", true)
-    property bool showOrnaments: ColorManager.boolConfig(config, "showOrnaments", true)
-    property bool showFireflies: ColorManager.boolConfig(config, "showFireflies", true)
-    property bool showUserAvatar: ColorManager.boolConfig(config, "showUserAvatar", true)
-    property bool showKeyboardLayout: ColorManager.boolConfig(config, "showKeyboardLayout", true)
-    property bool allowEmptyPassword: ColorManager.boolConfig(config, "allowEmptyPassword", false)
-    property bool clearPasswordOnError: ColorManager.boolConfig(config, "clearPasswordOnError", true)
+    property bool showNotepadClock: ColorManager.boolConfig(cfg, "showNotepadClock", true)
+    property bool showOrnaments: ColorManager.boolConfig(cfg, "showOrnaments", true)
+    property bool showFireflies: ColorManager.boolConfig(cfg, "showFireflies", true)
+    property bool showUserAvatar: ColorManager.boolConfig(cfg, "showUserAvatar", true)
+    property bool ignoreDefaultFaceIcon: ColorManager.boolConfig(cfg, "ignoreDefaultFaceIcon", true)
+    property bool showKeyboardLayout: ColorManager.boolConfig(cfg, "showKeyboardLayout", true)
+    property bool allowEmptyPassword: ColorManager.boolConfig(cfg, "allowEmptyPassword", false)
+    property bool clearPasswordOnError: ColorManager.boolConfig(cfg, "clearPasswordOnError", true)
 
-    property int configuredCardWidth: ColorManager.intConfig(config, "cardWidth", 390)
+    property int configuredCardWidth: ColorManager.intConfig(cfg, "cardWidth", 390)
     property int cardWidth: Math.max(280, Math.min(configuredCardWidth, width - 48))
-    property int cardRadius: ColorManager.intConfig(config, "cardRadius", 16)
-    property real surfaceOpacity: ColorManager.realConfig(config, "surfaceOpacity", 0.90)
+    property int cardRadius: ColorManager.intConfig(cfg, "cardRadius", 16)
+    property real surfaceOpacity: ColorManager.realConfig(cfg, "surfaceOpacity", 0.90)
 
     property bool wideLayout: root.width >= 920
 
@@ -75,7 +79,7 @@ Item {
     }
 
     Component.onCompleted: {
-        themeState.loadFromConfig(typeof config !== "undefined" ? config : null)
+        themeState.loadFromConfig(root.cfg)
         loginCard.focusPassword()
     }
 
@@ -103,7 +107,7 @@ Item {
         }
     }
 
-    // Wallpaper layer (only displays default image when user image is absent or invalid)
+    // Wallpaper layer (only displays default image when active theme/user image is absent or invalid)
     WallpaperLayer {
         anchors.fill: parent
         themeState: themeState
@@ -112,14 +116,14 @@ Item {
         overlayOpacity: root.overlayOpacity
     }
 
-    // Floating golden forest fireflies
+    // Floating twinkling fireflies / forest spores
     FirefliesLayer {
         visible: root.showFireflies
         anchors.fill: parent
         themeState: themeState
     }
 
-    // Fantasy woodland ornaments (mossy branches, swaying cloth spirit charm, luminous fox, butterfly)
+    // Theme-specific ornaments (Aurelia: light butterfly; Viridia: moss lantern + glowing mushrooms + butterfly)
     ForestOrnaments {
         visible: root.showOrnaments
         anchors.fill: parent
@@ -198,6 +202,7 @@ Item {
             cardRadius: root.cardRadius
             surfaceOpacity: root.surfaceOpacity
             showUserAvatar: root.showUserAvatar
+            ignoreDefaultFaceIcon: root.ignoreDefaultFaceIcon
             showOrnaments: root.showOrnaments
             allowEmptyPassword: root.allowEmptyPassword
             clearPasswordOnError: root.clearPasswordOnError

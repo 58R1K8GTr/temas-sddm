@@ -12,13 +12,12 @@ copy_theme() {
         sudo mkdir -p "$(dirname "$dest")"
         sudo rm -rf "$dest"
         sudo mkdir -p "$dest"
-        # Copy theme files excluding personal wallhaven-* backups
-        tar -C "$SCRIPT_DIR" --exclude='.git' --exclude='wallhaven-*' -cf - . | sudo tar -C "$dest" -xf -
+        tar -C "$SCRIPT_DIR" --exclude='.git' -cf - . | sudo tar -C "$dest" -xf -
     else
         mkdir -p "$(dirname "$dest")"
         rm -rf "$dest"
         mkdir -p "$dest"
-        tar -C "$SCRIPT_DIR" --exclude='.git' --exclude='wallhaven-*' -cf - . | tar -C "$dest" -xf -
+        tar -C "$SCRIPT_DIR" --exclude='.git' -cf - . | tar -C "$dest" -xf -
     fi
 }
 

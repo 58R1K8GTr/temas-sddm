@@ -54,9 +54,17 @@ Rectangle {
         id: avatarProbe
         visible: false
         source: root.resolvedAvatarUrl
+        onSourceChanged: {
+            avatarCanvas.canvasImageReady = false
+            if (status === Image.Ready && root.resolvedAvatarUrl !== "") {
+                avatarCanvas.loadImage(source)
+            }
+        }
         onStatusChanged: {
             if (status === Image.Ready && root.resolvedAvatarUrl !== "") {
                 avatarCanvas.loadImage(source)
+            } else if (status !== Image.Loading) {
+                avatarCanvas.canvasImageReady = false
             }
             avatarCanvas.requestPaint()
         }
@@ -252,12 +260,21 @@ Rectangle {
                 // True circular clip via Canvas so user photos ALWAYS stay inside the circle
                 Canvas {
                     id: avatarCanvas
+                    property bool canvasImageReady: false
                     anchors.fill: parent
                     anchors.margins: 3
-                    visible: root.hasCustomAvatar && isImageLoaded(root.resolvedAvatarUrl)
+                    visible: root.hasCustomAvatar && canvasImageReady
                     antialiasing: true
 
-                    onImageLoaded: requestPaint()
+                    Component.onCompleted: {
+                        if (avatarProbe.status === Image.Ready && root.resolvedAvatarUrl !== "") {
+                            loadImage(root.resolvedAvatarUrl)
+                        }
+                    }
+                    onImageLoaded: {
+                        canvasImageReady = isImageLoaded(root.resolvedAvatarUrl)
+                        requestPaint()
+                    }
                     onWidthChanged: requestPaint()
                     onHeightChanged: requestPaint()
 
