@@ -47,7 +47,7 @@ Item {
     // Permanent Viridia wallpaper (cannot be overridden via theme.conf)
     Image {
         anchors.fill: parent
-        source: "../../wallhaven-jexerw_1920x1080.png"
+        source: "../../assets/wallpapers/wallhaven-jexerw_1920x1080.png"
         fillMode: Image.PreserveAspectCrop
         smooth: true
     }

@@ -61,7 +61,7 @@ Item {
     // Permanent Aurelia wallpaper (cannot be overridden via theme.conf)
     Image {
         anchors.fill: parent
-        source: "../../wallhaven-ey5pro_1920x1080.png"
+        source: "../../assets/wallpapers/wallhaven-ey5pro_1920x1080.png"
         fillMode: Image.PreserveAspectCrop
         smooth: true
     }
