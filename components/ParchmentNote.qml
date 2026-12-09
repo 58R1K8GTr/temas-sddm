@@ -227,7 +227,7 @@ Item {
             }
         }
 
-        // Wax seal pinning the loose sheet at the top-right corner (themed per activeTheme)
+        // Crimson wax seal pinning the loose sheet at the top-right corner
         Image {
             anchors.top: paperSheet.top
             anchors.right: paperSheet.right
@@ -235,9 +235,7 @@ Item {
             anchors.rightMargin: 22
             width: 44
             height: 44
-            source: root.themeState.activeTheme === "viridia"
-                ? "../assets/ornaments/fern-seal.svg"
-                : "../assets/ornaments/wax-seal.svg"
+            source: "../assets/ornaments/wax-seal.svg"
             fillMode: Image.PreserveAspectFit
             smooth: true
         }

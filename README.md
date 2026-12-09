@@ -1,47 +1,38 @@
-# Temas SDDM de Fantasia — Aurelia & Viridia
+# Temas SDDM — Aurelia & Viridia
 
-Coleção de temas SDDM (Qt 6 / QML) inspirados em fantasia silvestre, alternáveis diretamente pelo arquivo [`theme.conf`](theme.conf) e com suporte à extração automática de paleta via Matugen.
+Coleção de dois temas SDDM (Qt 6 / QML) completamente independentes entre si, alternáveis pelo campo `theme=` no arquivo [`theme.conf`](theme.conf).
 
 ## Temas disponíveis
 
-1. **`aurelia`** *(tema ativo padrão)*
-   - **Papel de parede principal**: `wallhaven-ey5pro_1920x1080.png`
-   - **Visual**: 28 vaga-lumes cintilantes que aparecem e somem suavemente pelo bosque, folha solta de bloco de notas manuscrita ([assets/fonts/Seagram_tfb.ttf](assets/fonts/Seagram_tfb.ttf)) com selo de cera e flor prensada, além do cartão de login estilo grimório em [assets/fonts/Cinzel.ttf](assets/fonts/Cinzel.ttf).
+1. **`aurelia`** *(padrão)*
+   - **Papel de parede fixo**: [`wallhaven-ey5pro_1920x1080.png`](wallhaven-ey5pro_1920x1080.png)
+   - **Estilo**: fantasia silvestre dourada com **folha solta de bloco de notas manuscrita** ([Seagram_tfb.ttf](assets/fonts/Seagram_tfb.ttf)), cartão grimório em [Cinzel.ttf](assets/fonts/Cinzel.ttf) e **28 vaga-lumes apenas amarelos** que aparecem e somem suavemente.
 2. **`viridia`**
-   - **Papel de parede principal**: `wallhaven-jexerw_1920x1080.png`
-   - **Visual**: lanterna rústica balançando suavemente, cogumelos luminosos da floresta, selo verde-musgo no bloco de notas, esporos cintilantes e paleta verde-sálvia harmonizada com o riacho encantado.
+   - **Papel de parede fixo**: [`wallhaven-jexerw_1920x1080.png`](wallhaven-jexerw_1920x1080.png)
+   - **Estilo**: inspirado diretamente no traço escuro contornado e no console `"SPIRITS"` da arte — **monitor LCD retrô com tufos de musgo**, terminal portátil de login com fonte `Roboto Mono`, retrato arredondado em `Canvas`, lanterna e cogumelos luminosos contornados à mão e **28 esporos/vaga-lumes apenas verdes**.
 
-## Como trocar de tema ou personalizar cores
+## Configuração geral ([`theme.conf`](theme.conf))
 
-Edite [`theme.conf`](theme.conf):
+O [`theme.conf`](theme.conf) mantém apenas **configurações gerais**:
 
-```ini
-# Troque entre aurelia e viridia:
-theme=aurelia
-```
-
-- **Papel de parede**: por padrão, cada tema usa sua imagem principal (`aureliaBackgroundImage` / `viridiaBackgroundImage`). Se ambos e `backgroundImage` estiverem vazios (ou falharem), exibe apenas [`assets/default-bg.png`](assets/default-bg.png).
-- **Avatar do usuário**: se o usuário possuir foto de perfil real, ela é recortada perfeitamente dentro do círculo via `Canvas`. Quando o usuário não tem foto pessoal (ou o SDDM envia apenas `/usr/share/sddm/faces/.face.icon`), o tema exibe apenas seu brasão circular padrão, sem sobreposição.
+- `theme=aurelia` (ou `theme=viridia`) para alternar entre os temas.
+- As cores gerais (`bgColor`, `surfaceColor`, ..., `accentColor`) podem ficar vazias (cada tema usa sua paleta nativa) ou receber valores hexadecimais manuais / gerados pelo Matugen.
+- Os papéis de parede são permanentes em cada tema e não são alteráveis via `theme.conf`.
+- O avatar do usuário é recortado dentro da moldura via `Canvas`, ignorando o ícone genérico `/usr/share/sddm/faces/.face.icon` para exibir o brasão padrão apenas quando o usuário não tem foto pessoal.
 
 ## Sincronização com Matugen
 
 ```bash
-# Atualiza as cores do tema ativo no theme.conf usando a imagem dele
+# Gera cores gerais a partir da imagem permanente do tema ativo
 ./sync-matugen.sh
 
-# Ou especifica o tema alvo
-./sync-matugen.sh --theme viridia
+# Volta para a paleta nativa de cada tema (limpa as cores gerais)
+./sync-matugen.sh --clear
 ```
 
 ## Pré-visualização e instalação
 
 ```bash
-# Testar em janela antes de instalar
 ./preview.sh
-
-# Instalar localmente (~/.local/share/sddm/themes/aurelia)
 ./install.sh --local
-
-# Ou instalar no sistema (/usr/share/sddm/themes/aurelia)
-./install.sh --system
 ```

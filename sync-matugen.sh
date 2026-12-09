@@ -6,31 +6,30 @@ CONF_FILE="$SCRIPT_DIR/theme.conf"
 MODE="dark"
 SOURCE_INDEX="0"
 OVERRIDE_IMAGE=""
-OVERRIDE_THEME=""
-SET_WALLPAPER=false
 DRY_RUN=false
+CLEAR_COLORS=false
 
 usage() {
     cat <<'EOF'
 Uso: ./sync-matugen.sh [opções]
 
-Gera e aplica cores hexadecimais no theme.conf usando o Matugen a partir da
-imagem configurada para o tema ativo (aurelia ou viridia).
+Gera e aplica cores hexadecimais gerais no theme.conf usando o Matugen a
+partir da imagem permanente do tema ativo (aurelia ou viridia), ou de uma
+imagem informada com --image.
 
 Opções:
   --file <caminho>            Caminho do theme.conf (padrão: ./theme.conf)
-  --theme <aurelia|viridia>   Tema alvo a atualizar (padrão: tema definido em theme=)
-  --image <caminho>           Usa esta imagem em vez da definida no theme.conf
-  --set-wallpaper             Também grava --image como papel de parede do tema alvo
+  --image <caminho>           Usa esta imagem para gerar as cores
   --mode <dark|light>         Esquema do Matugen: dark (padrão) ou light
   --source-color-index <n>    Índice da cor fonte do Matugen (padrão: 0)
+  --clear                     Limpa as cores gerais no theme.conf (volta à paleta nativa do tema)
   --dry-run                   Mostra as cores geradas sem alterar o theme.conf
   -h, --help                  Mostra esta ajuda
 
 Exemplos:
   ./sync-matugen.sh
-  ./sync-matugen.sh --theme viridia
-  ./sync-matugen.sh --image ./minha-imagem.png --set-wallpaper
+  ./sync-matugen.sh --image ./wallhaven-jexerw_1920x1080.png
+  ./sync-matugen.sh --clear
 EOF
 }
 
@@ -40,17 +39,9 @@ while [[ $# -gt 0 ]]; do
             CONF_FILE="$2"
             shift 2
             ;;
-        --theme)
-            OVERRIDE_THEME="${2,,}"
-            shift 2
-            ;;
         --image)
             OVERRIDE_IMAGE="$2"
             shift 2
-            ;;
-        --set-wallpaper)
-            SET_WALLPAPER=true
-            shift
             ;;
         --mode)
             if [[ "$2" != "dark" && "$2" != "light" ]]; then
@@ -68,6 +59,10 @@ while [[ $# -gt 0 ]]; do
             SOURCE_INDEX="$2"
             shift 2
             ;;
+        --clear)
+            CLEAR_COLORS=true
+            shift
+            ;;
         --dry-run)
             DRY_RUN=true
             shift
@@ -84,18 +79,52 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if ! command -v matugen >/dev/null 2>&1; then
-    echo "Erro: 'matugen' não está instalado na máquina." >&2
-    echo "Instale o matugen para extrair automaticamente a paleta da imagem." >&2
-    exit 1
-fi
-
 if [[ ! -f "$CONF_FILE" ]]; then
     echo "Erro: arquivo de configuração não encontrado: $CONF_FILE" >&2
     exit 1
 fi
 
 CONF_DIR="$(cd "$(dirname "$CONF_FILE")" && pwd)"
+
+if [[ "$CLEAR_COLORS" == "true" ]]; then
+    python3 - "$CONF_FILE" "$DRY_RUN" <<'PYEOF'
+import re
+import sys
+
+conf_file, dry_run_str = sys.argv[1:3]
+dry_run = dry_run_str.lower() == "true"
+keys = {
+    "bgColor", "surfaceColor", "surfaceAltColor", "textColor",
+    "subtextColor", "borderColor", "accentColor", "accentTextColor",
+    "errorColor", "warningColor", "successColor",
+}
+with open(conf_file, "r", encoding="utf-8") as f:
+    lines = f.readlines()
+
+key_re = re.compile(r"^([A-Za-z0-9_]+)=(.*)$")
+out = []
+for line in lines:
+    m = key_re.match(line.rstrip("\r\n"))
+    if m and m.group(1) in keys:
+        out.append(f"{m.group(1)}=\n")
+    else:
+        out.append(line)
+
+if not dry_run:
+    with open(conf_file, "w", encoding="utf-8") as f:
+        f.writelines(out)
+    print(f"Cores gerais limpas em {conf_file} (cada tema usará sua paleta nativa).")
+else:
+    print("(--dry-run ativo: cores seriam limpas para usar a paleta nativa)")
+PYEOF
+    exit 0
+fi
+
+if ! command -v matugen >/dev/null 2>&1; then
+    echo "Erro: 'matugen' não está instalado na máquina." >&2
+    echo "Instale o matugen para extrair automaticamente a paleta da imagem." >&2
+    exit 1
+fi
 
 read_conf_key() {
     local key="$1"
@@ -118,25 +147,17 @@ resolve_path() {
     fi
 }
 
-ACTIVE_THEME="${OVERRIDE_THEME:-$(read_conf_key "theme")}"
+ACTIVE_THEME="$(read_conf_key "theme")"
 ACTIVE_THEME="${ACTIVE_THEME,,}"
 [[ -z "$ACTIVE_THEME" ]] && ACTIVE_THEME="aurelia"
 
 IMAGE_PATH=""
 if [[ -n "$OVERRIDE_IMAGE" ]]; then
     IMAGE_PATH="$(resolve_path "$OVERRIDE_IMAGE")"
+elif [[ "$ACTIVE_THEME" == "viridia" ]]; then
+    IMAGE_PATH="$CONF_DIR/wallhaven-jexerw_1920x1080.png"
 else
-    GLOBAL_BG="$(read_conf_key "backgroundImage")"
-    THEMED_BG="$(read_conf_key "${ACTIVE_THEME}BackgroundImage")"
-    if [[ -n "$GLOBAL_BG" ]]; then
-        IMAGE_PATH="$(resolve_path "$GLOBAL_BG")"
-    elif [[ -n "$THEMED_BG" ]]; then
-        IMAGE_PATH="$(resolve_path "$THEMED_BG")"
-    else
-        DEFAULT_BG="$(read_conf_key "defaultBackground")"
-        [[ -z "$DEFAULT_BG" ]] && DEFAULT_BG="assets/default-bg.png"
-        IMAGE_PATH="$(resolve_path "$DEFAULT_BG")"
-    fi
+    IMAGE_PATH="$CONF_DIR/wallhaven-ey5pro_1920x1080.png"
 fi
 
 if [[ -z "$IMAGE_PATH" || ! -f "$IMAGE_PATH" ]]; then
@@ -144,18 +165,17 @@ if [[ -z "$IMAGE_PATH" || ! -f "$IMAGE_PATH" ]]; then
     exit 1
 fi
 
-echo "Tema alvo: $ACTIVE_THEME"
+echo "Tema ativo: $ACTIVE_THEME"
 echo "Executando: matugen image \"$IMAGE_PATH\" --dry-run --json hex --source-color-index $SOURCE_INDEX"
 MATUGEN_JSON="$(matugen image "$IMAGE_PATH" --dry-run --json hex --source-color-index "$SOURCE_INDEX")"
 
-python3 - "$MATUGEN_JSON" "$CONF_FILE" "$MODE" "$DRY_RUN" "$SET_WALLPAPER" "$IMAGE_PATH" "$ACTIVE_THEME" <<'PYEOF'
+python3 - "$MATUGEN_JSON" "$CONF_FILE" "$MODE" "$DRY_RUN" <<'PYEOF'
 import json
 import re
 import sys
 
-raw_json, conf_file, mode, dry_run_str, set_wall_str, image_path, theme_prefix = sys.argv[1:8]
+raw_json, conf_file, mode, dry_run_str = sys.argv[1:5]
 dry_run = dry_run_str.lower() == "true"
-set_wallpaper = set_wall_str.lower() == "true"
 
 data = json.loads(raw_json)
 colors = data.get("colors", {})
@@ -169,41 +189,19 @@ def pick(name, target_mode=mode, fallback="#7aa2f7"):
             return entry["default"].get("color", fallback)
     return fallback
 
-def hex_to_rgb(h):
-    h = h.lstrip("#")
-    return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
-
-def mix_hex(h1, h2, t):
-    r1, g1, b1 = hex_to_rgb(h1)
-    r2, g2, b2 = hex_to_rgb(h2)
-    r = round(r1 + (r2 - r1) * t)
-    g = round(g1 + (g2 - g1) * t)
-    b = round(b1 + (b2 - b1) * t)
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-base_tokens = {
-    "BgColor": pick("background"),
-    "SurfaceColor": pick("surface_container"),
-    "SurfaceAltColor": pick("surface_container_high"),
-    "TextColor": pick("on_surface"),
-    "SubtextColor": pick("on_surface_variant"),
-    "BorderColor": pick("outline_variant"),
-    "AccentColor": pick("primary"),
-    "AccentSecondaryColor": pick("tertiary"),
-    "AccentTextColor": pick("on_primary"),
-    "ErrorColor": pick("error"),
-    "WarningColor": pick("secondary"),
-    "SuccessColor": pick("tertiary"),
-    "NotePaperColor": mix_hex("#f5ecd9", pick("primary_container", "light"), 0.22),
-    "NotePaperLineColor": mix_hex("#d9ccb3", pick("outline_variant", "light"), 0.35),
-    "NoteInkColor": pick("on_surface", "light"),
-    "NoteAccentInkColor": pick("primary", "light"),
+updates = {
+    "bgColor": pick("background"),
+    "surfaceColor": pick("surface_container"),
+    "surfaceAltColor": pick("surface_container_high"),
+    "textColor": pick("on_surface"),
+    "subtextColor": pick("on_surface_variant"),
+    "borderColor": pick("outline_variant"),
+    "accentColor": pick("primary"),
+    "accentTextColor": pick("on_primary"),
+    "errorColor": pick("error"),
+    "warningColor": pick("secondary"),
+    "successColor": pick("tertiary"),
 }
-
-updates = {f"{theme_prefix}{suffix}": val for suffix, val in base_tokens.items()}
-
-if set_wallpaper:
-    updates[f"{theme_prefix}BackgroundImage"] = image_path
 
 for k, v in updates.items():
     print(f"  {k}={v}")
@@ -235,5 +233,5 @@ for k, v in updates.items():
 with open(conf_file, "w", encoding="utf-8") as f:
     f.writelines(new_lines)
 
-print(f"\nCores do tema '{theme_prefix}' sincronizadas com sucesso em: {conf_file}")
+print(f"\nCores gerais sincronizadas com sucesso em: {conf_file}")
 PYEOF

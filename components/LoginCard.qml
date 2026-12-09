@@ -110,9 +110,7 @@ Rectangle {
         root.loggingIn = false
         root.hasError = false
         root.statusColor = root.themeState.successColor
-        root.statusMessage = root.themeState.activeTheme === "viridia"
-            ? "Portal das águas verdes aberto..."
-            : "Bem-vinda de volta ao bosque..."
+        root.statusMessage = "Bem-vinda de volta ao bosque..."
     }
 
     function submitLogin() {
@@ -223,9 +221,7 @@ Rectangle {
             }
 
             Text {
-                text: root.themeState.activeTheme === "viridia"
-                    ? "✦  SANTUÁRIO DOS ESPOROS  ✦"
-                    : "✦  PORTAL DO BOSQUE  ✦"
+                text: "✦  PORTAL DO BOSQUE  ✦"
                 color: root.themeState.accentColor
                 font.family: root.fantasyFont
                 font.pixelSize: 10
@@ -317,7 +313,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: root.selectedRealName !== ""
                             ? root.selectedRealName.charAt(0).toUpperCase()
-                            : (root.themeState.activeTheme === "viridia" ? "V" : "A")
+                            : "A"
                         color: root.themeState.accentTextColor
                         font.family: root.fantasyFont
                         font.pixelSize: 30

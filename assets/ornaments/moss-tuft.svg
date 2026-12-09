@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 44" fill="none">
+  <!-- Bold hand-inked moss tuft matching the Game Boy artwork style -->
+  <path d="M6 38 L10 20 L18 28 L24 12 L34 26 L42 18 L52 27 L64 10 L74 26 L84 16 L94 28 L104 18 L114 38 Z" fill="#6F9A66" stroke="#182018" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 38 L24 26 L32 33 L44 24 L54 34 L66 22 L76 34 L88 26 L98 38 Z" fill="#8CC07E" stroke="#182018" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Tiny sprout leaf -->
+  <path d="M64 14 C62 4, 72 2, 74 10 C70 13, 66 14, 64 14 Z" fill="#98D48B" stroke="#182018" stroke-width="2" stroke-linejoin="round"/>
+</svg>
