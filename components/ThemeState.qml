@@ -18,7 +18,7 @@ QtObject {
     property color warningColor: "#DEC2A2"
     property color successColor: "#BACD9F"
 
-    // Fixed per-theme firefly/spore colors (yellow for Aurelia, green for Viridia)
+    // Fixed per-theme firefly colors (yellow for Aurelia, green for Viridia)
     property color fireflyColor: "#FFD859"
 
     // Notepad colors (used only by Aurelia)
@@ -43,6 +43,6 @@ QtObject {
         theme.warningColor = ColorManager.themeHex(cfg, t, "warningColor")
         theme.successColor = ColorManager.themeHex(cfg, t, "successColor")
 
-        theme.fireflyColor = (t === "viridia") ? "#7BE06B" : "#FFD859"
+        theme.fireflyColor = ColorManager.THEME_DEFAULTS[t].fireflyColor
     }
 }

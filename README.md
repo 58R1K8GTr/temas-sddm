@@ -1,33 +1,40 @@
-# Temas SDDM — Aurelia & Viridia
+# Temas SDDM — Aurelia, Viridia & Nocturna
 
-Coleção de dois temas SDDM (Qt 6 / QML) completamente independentes entre si, alternáveis pelo campo `theme=` no arquivo [`theme.conf`](theme.conf).
+Coleção de três temas SDDM (Qt 6 / QML) completamente independentes entre si, alternáveis pelo campo `theme=` no arquivo [`theme.conf`](theme.conf). Distribuído sob licença copyleft ([COPYING](COPYING)).
 
 ## Temas disponíveis
 
-1. **`aurelia`** *(padrão)*
-   - **Papel de parede fixo**: [`wallhaven-ey5pro_1920x1080.png`](wallhaven-ey5pro_1920x1080.png)
-   - **Estilo**: fantasia silvestre dourada com **folha solta de bloco de notas manuscrita** ([Seagram_tfb.ttf](assets/fonts/Seagram_tfb.ttf)), cartão grimório em [Cinzel.ttf](assets/fonts/Cinzel.ttf) e **28 vaga-lumes apenas amarelos** que aparecem e somem suavemente.
+1. **`aurelia`**
+   - **Papel de parede fixo**: [`assets/wallpapers/wallhaven-ey5pro_1920x1080.png`](assets/wallpapers/wallhaven-ey5pro_1920x1080.png)
+   - **Estilo**: fantasia silvestre dourada com **folha solta de bloco de notas manuscrita** ([Seagram_tfb.ttf](assets/fonts/Seagram_tfb.ttf)) no canto superior esquerdo, cartão na lateral direita em [Cinzel.ttf](assets/fonts/Cinzel.ttf), botões com borda dourada e **28 vaga-lumes amarelos**.
 2. **`viridia`**
-   - **Papel de parede fixo**: [`wallhaven-jexerw_1920x1080.png`](wallhaven-jexerw_1920x1080.png)
-   - **Estilo**: inspirado diretamente no traço escuro contornado e no console `"SPIRITS"` da arte — **monitor LCD retrô com tufos de musgo**, terminal portátil de login com fonte `Roboto Mono`, retrato arredondado em `Canvas`, lanterna e cogumelos luminosos contornados à mão e **28 esporos/vaga-lumes apenas verdes**.
+   - **Papel de parede fixo**: [`assets/wallpapers/wallhaven-jexerw_1920x1080.png`](assets/wallpapers/wallhaven-jexerw_1920x1080.png)
+   - **Estilo**: traço escuro contornado e console `"SPIRITS"` — **monitor LCD retrô com musgo** no canto superior esquerdo, terminal portátil na lateral direita em `Roboto Mono`, botões táteis estilo cartucho, **rajadas de vento periódicas com folhas caindo, samambaias e plantas balançando** e **28 vaga-lumes verdes**.
+3. **`nocturna`**
+   - **Papel de parede fixo**: [`assets/wallpapers/wallhaven-0wxo3r_1920x1080.png`](assets/wallpapers/wallhaven-0wxo3r_1920x1080.png)
+   - **Estilo**: **catedral gótica sob a tempestade** — atmosfera sombria com relâmpagos distantes, névoa costeira, chuva fria e corvos planando; relógio em arco gótico lancetado no canto superior esquerdo; santuário de login ampliado na lateral direita com **rosácea de catedral, arco gótico com castiçais, ferragens nos 4 cantos, divisor ornamental, tipografia legível (`NocturnaGothic` / `Cinzel`)** e botões de ferro forjado.
 
 ## Configuração geral ([`theme.conf`](theme.conf))
 
-O [`theme.conf`](theme.conf) mantém apenas **configurações gerais**:
+- `theme=aurelia`, `theme=viridia` ou `theme=nocturna` para alternar entre os temas.
+- `enableAnimations=true` (ou `false` para desativar vaga-lumes, vento, relâmpagos e partículas).
+- As cores gerais (`bgColor`, `surfaceColor`, ..., `accentColor`) podem ficar vazias para usar a paleta nativa de cada tema.
+- O avatar do usuário é recortado dentro da moldura via `Canvas`, ignorando `/usr/share/sddm/faces/.face.icon` para exibir o brasão padrão do tema apenas quando não há foto pessoal.
 
-- `theme=aurelia` (ou `theme=viridia`) para alternar entre os temas.
-- As cores gerais (`bgColor`, `surfaceColor`, ..., `accentColor`) podem ficar vazias (cada tema usa sua paleta nativa) ou receber valores hexadecimais manuais / gerados pelo Matugen.
-- Os papéis de parede são permanentes em cada tema e não são alteráveis via `theme.conf`.
-- O avatar do usuário é recortado dentro da moldura via `Canvas`, ignorando o ícone genérico `/usr/share/sddm/faces/.face.icon` para exibir o brasão padrão apenas quando o usuário não tem foto pessoal.
+## Descobrir cores do wallpaper com Matugen
 
-## Sincronização com Matugen
+O script [`matugen-colors.sh`](matugen-colors.sh) usa o `matugen` apenas para extrair e mostrar as cores hexadecimais do wallpaper (sem alterar o `theme.conf`):
 
 ```bash
-# Gera cores gerais a partir da imagem permanente do tema ativo
-./sync-matugen.sh
+# Mostra a paleta do tema ativo no theme.conf
+./matugen-colors.sh
 
-# Volta para a paleta nativa de cada tema (limpa as cores gerais)
-./sync-matugen.sh --clear
+# Mostra a paleta de um tema específico ou de todos os 3 temas
+./matugen-colors.sh --theme nocturna
+./matugen-colors.sh --all
+
+# Ou de qualquer imagem
+./matugen-colors.sh --image ./assets/wallpapers/wallhaven-0wxo3r_1920x1080.png
 ```
 
 ## Pré-visualização e instalação

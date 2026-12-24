@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 190" fill="none">
+  <!-- Main curving fern stem in artist bold ink -->
+  <path d="M24 186 C32 132, 62 74, 134 22" stroke="#182018" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M24 186 C32 132, 62 74, 134 22" stroke="#4D6E49" stroke-width="2" stroke-linecap="round"/>
+  <!-- Left-side fern leaflets -->
+  <path d="M31 154 C14 146, 8 134, 24 134 C30 138, 33 146, 31 154 Z" fill="#597E54" stroke="#182018" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M41 128 C20 116, 16 100, 36 104 C42 110, 44 120, 41 128 Z" fill="#699262" stroke="#182018" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M55 102 C34 86, 32 70, 52 78 C57 84, 58 94, 55 102 Z" fill="#597E54" stroke="#182018" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M73 78 C54 62, 54 48, 72 56 C76 62, 76 70, 73 78 Z" fill="#699262" stroke="#182018" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M94 56 C78 40, 80 28, 95 38 C98 44, 97 50, 94 56 Z" fill="#78A470" stroke="#182018" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Right-side fern leaflets -->
+  <path d="M35 160 C56 156, 66 168, 44 174 C36 172, 34 166, 35 160 Z" fill="#4B6C47" stroke="#182018" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M46 134 C72 132, 82 146, 58 150 C48 148, 45 140, 46 134 Z" fill="#597E54" stroke="#182018" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M60 108 C86 108, 96 122, 72 124 C62 122, 59 114, 60 108 Z" fill="#699262" stroke="#182018" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M78 84 C102 86, 110 98, 88 99 C80 96, 77 90, 78 84 Z" fill="#597E54" stroke="#182018" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M98 60 C118 64, 124 74, 106 74 C99 71, 97 65, 98 60 Z" fill="#78A470" stroke="#182018" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Curled fern fiddlehead tip -->
+  <path d="M134 22 C142 16, 148 24, 140 30 C134 32, 130 27, 134 22 Z" fill="#89B87E" stroke="#182018" stroke-width="2.2"/>
+</svg>

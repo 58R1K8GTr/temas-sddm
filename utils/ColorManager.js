@@ -28,6 +28,20 @@ var THEME_DEFAULTS = {
         warningColor: "#E9D38C",
         successColor: "#98D48B",
         fireflyColor: "#7BE06B"
+    },
+    nocturna: {
+        bgColor: "#070912",
+        surfaceColor: "#0E111E",
+        surfaceAltColor: "#171C30",
+        textColor: "#EBF0FF",
+        subtextColor: "#A6B1D1",
+        borderColor: "#465178",
+        accentColor: "#9EB8FF",
+        accentTextColor: "#090C18",
+        errorColor: "#E87D95",
+        warningColor: "#E6BE86",
+        successColor: "#92CFAF",
+        fireflyColor: "#9EB8FF"
     }
 }
 

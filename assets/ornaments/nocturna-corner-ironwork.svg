@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Ornate wrought-iron Gothic corner scrollwork -->
+  <path d="M8 112 L8 22 Q8 8 22 8 L112 8" stroke="#9EB8FF" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M16 96 L16 26 Q16 16 26 16 L96 16" stroke="#9EB8FF" stroke-width="1.3" opacity="0.75"/>
+  <!-- Outer curled iron spirals -->
+  <path d="M16 84 C34 82, 42 64, 30 56 C22 51, 18 62, 26 65" stroke="#9EB8FF" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M84 16 C82 34, 64 42, 56 30 C51 22, 62 18, 65 26" stroke="#9EB8FF" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Diagonal Gothic spear-trefoil flourish -->
+  <path d="M14 14 L46 46" stroke="#9EB8FF" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M46 46 C52 38, 60 40, 56 49 C65 46, 66 56, 56 56 C56 66, 46 65, 49 56 C40 60, 38 52, 46 46 Z" fill="#9EB8FF" opacity="0.82"/>
+  <!-- Corner trefoil finial -->
+  <circle cx="14" cy="14" r="4.2" fill="#9EB8FF"/>
+  <path d="M22 44 C32 34, 34 32, 44 22" stroke="#9EB8FF" stroke-width="1.4" opacity="0.8"/>
+  <circle cx="96" cy="16" r="2.6" fill="#9EB8FF"/>
+  <circle cx="16" cy="96" r="2.6" fill="#9EB8FF"/>
+</svg>

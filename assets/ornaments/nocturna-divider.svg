@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 28" fill="none">
+  <!-- Symmetrical wrought-iron Gothic divider -->
+  <path d="M12 14 L126 14 M194 14 L308 14" stroke="#9EB8FF" stroke-width="1.4" opacity="0.75" stroke-linecap="round"/>
+  <path d="M72 14 C86 4, 102 6, 114 14 C102 22, 86 24, 72 14 Z" stroke="#9EB8FF" stroke-width="1.3" opacity="0.85"/>
+  <path d="M248 14 C234 4, 218 6, 206 14 C218 22, 234 24, 248 14 Z" stroke="#9EB8FF" stroke-width="1.3" opacity="0.85"/>
+  <!-- Central fleur-de-lis / gothic diamond -->
+  <path d="M160 3 L169 14 L160 25 L151 14 Z" stroke="#9EB8FF" stroke-width="1.6" fill="#171C30"/>
+  <circle cx="160" cy="14" r="3" fill="#E5A584"/>
+  <path d="M138 14 Q146 6 151 14 Q146 22 138 14 Z" fill="#9EB8FF" opacity="0.8"/>
+  <path d="M182 14 Q174 6 169 14 Q174 22 182 14 Z" fill="#9EB8FF" opacity="0.8"/>
+</svg>

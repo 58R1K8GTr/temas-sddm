@@ -7,6 +7,9 @@ Rectangle {
     required property var themeState
     property string fantasyFont: "Cinzel"
     property string uiFont: "Adwaita Sans"
+    property string portalTitle: "✦  PORTAL DO BOSQUE  ✦"
+    property bool showPortalHeader: true
+    property string passwordMaskCharacter: "✦"
     property int cardWidth: 390
     property int cardRadius: 16
     property real surfaceOpacity: 0.90
@@ -110,7 +113,7 @@ Rectangle {
         root.loggingIn = false
         root.hasError = false
         root.statusColor = root.themeState.successColor
-        root.statusMessage = "Bem-vinda de volta ao bosque..."
+        root.statusMessage = "Sessão iniciada."
     }
 
     function submitLogin() {
@@ -125,7 +128,7 @@ Rectangle {
         if (!root.allowEmptyPassword && pass.length === 0) {
             root.hasError = true
             root.statusColor = root.themeState.warningColor
-            root.statusMessage = "Digite sua senha para abrir o portal."
+            root.statusMessage = "Digite sua senha para continuar."
             passwordInput.forceActiveFocus()
             return
         }
@@ -172,20 +175,6 @@ Rectangle {
                 }
             }
         }
-
-        // White forest blossom tucked at top-left edge
-        Image {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.topMargin: -14
-            anchors.leftMargin: -12
-            width: 38
-            height: 38
-            source: "../assets/ornaments/blossom.svg"
-            fillMode: Image.PreserveAspectFit
-            rotation: -16
-            smooth: true
-        }
     }
 
     // Hidden repeater to read SDDM userModel roles cleanly
@@ -209,6 +198,7 @@ Rectangle {
 
         // Ornamental header divider
         Row {
+            visible: root.showPortalHeader
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 8
 
@@ -221,7 +211,7 @@ Rectangle {
             }
 
             Text {
-                text: "✦  PORTAL DO BOSQUE  ✦"
+                text: root.portalTitle
                 color: root.themeState.accentColor
                 font.family: root.fantasyFont
                 font.pixelSize: 10
@@ -362,7 +352,7 @@ Rectangle {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.selectedRealName || "Viajante"
+                        text: root.selectedRealName || "Usuário"
                         color: root.themeState.textColor
                         font.family: root.fantasyFont
                         font.pixelSize: 20
@@ -438,7 +428,7 @@ Rectangle {
                 font.family: root.uiFont
                 font.pixelSize: 15
                 echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
-                passwordCharacter: "✦"
+                passwordCharacter: root.passwordMaskCharacter
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 enabled: !root.loggingIn
@@ -455,7 +445,7 @@ Rectangle {
                 Text {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
-                    text: "Palavra-chave..."
+                    text: "Senha..."
                     color: root.themeState.subtextColor
                     font.family: root.uiFont
                     font.pixelSize: 13
@@ -508,7 +498,7 @@ Rectangle {
 
             Text {
                 anchors.centerIn: parent
-                text: "✦  Caps Lock ativado  ✦"
+                text: "Caps Lock ativado"
                 color: root.themeState.warningColor
                 font.family: root.uiFont
                 font.pixelSize: 12
@@ -527,7 +517,7 @@ Rectangle {
 
             Text {
                 anchors.centerIn: parent
-                text: root.loggingIn ? "Despertando..." : "Entrar"
+                text: root.loggingIn ? "Entrando..." : "Entrar"
                 color: root.themeState.accentTextColor
                 font.family: root.fantasyFont
                 font.pixelSize: 14

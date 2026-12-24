@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 48" fill="none">
+  <!-- Soft translucent cream-sage wings with bold dark ink outlines -->
+  <path d="M26 22 C16 6, 4 10, 8 22 C10 28, 18 28, 26 24 Z" fill="#E8F2DF" opacity="0.88" stroke="#182018" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M30 22 C40 6, 52 10, 48 22 C46 28, 38 28, 30 24 Z" fill="#E8F2DF" opacity="0.88" stroke="#182018" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Glowing green firefly-insect abdomen -->
+  <ellipse cx="28" cy="31" rx="4.5" ry="6.5" fill="#89DB7B" stroke="#182018" stroke-width="2.2"/>
+  <!-- Dark inked thorax & head -->
+  <circle cx="28" cy="21" r="4" fill="#222E23" stroke="#182018" stroke-width="2"/>
+  <!-- Tiny antennae -->
+  <path d="M26 18 Q22 12 19 13" stroke="#182018" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M30 18 Q34 12 37 13" stroke="#182018" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

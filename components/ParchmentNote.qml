@@ -1,5 +1,4 @@
 import QtQuick 2.0
-import "../utils/ColorManager.js" as ColorManager
 
 Item {
     id: root
@@ -210,24 +209,9 @@ Item {
                     opacity: 0.9
                 }
             }
-
-            // Delicate pressed butterfly ink stamp on bottom-right of the note
-            Image {
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.rightMargin: 16
-                anchors.bottomMargin: 14
-                width: 30
-                height: 26
-                source: ColorManager.butterflySvg(root.themeState.noteAccentInkColor)
-                fillMode: Image.PreserveAspectFit
-                rotation: 12
-                opacity: 0.62
-                smooth: true
-            }
         }
 
-        // Crimson wax seal pinning the loose sheet at the top-right corner
+        // Neutral wax seal pinning the loose sheet at the top-right corner
         Image {
             anchors.top: paperSheet.top
             anchors.right: paperSheet.right
@@ -237,19 +221,6 @@ Item {
             height: 44
             source: "../assets/ornaments/wax-seal.svg"
             fillMode: Image.PreserveAspectFit
-            smooth: true
-        }
-
-        Image {
-            anchors.top: paperSheet.top
-            anchors.left: paperSheet.left
-            anchors.topMargin: -10
-            anchors.leftMargin: 12
-            width: 34
-            height: 34
-            source: "../assets/ornaments/blossom.svg"
-            fillMode: Image.PreserveAspectFit
-            rotation: -18
             smooth: true
         }
     }

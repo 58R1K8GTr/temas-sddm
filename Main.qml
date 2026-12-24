@@ -137,7 +137,9 @@ Item {
         themeState.loadFromConfig(root.cfg)
         var targetUrl = root.activeTheme === "viridia"
             ? "themes/viridia/ViridiaTheme.qml"
-            : "themes/aurelia/AureliaTheme.qml"
+            : (root.activeTheme === "nocturna"
+                ? "themes/nocturna/NocturnaTheme.qml"
+                : "themes/aurelia/AureliaTheme.qml")
         themeLoader.setSource(targetUrl, {
             "themeState": themeState,
             "cfg": root.cfg,

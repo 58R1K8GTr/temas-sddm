@@ -3,103 +3,119 @@ import "../utils/ColorManager.js" as ColorManager
 
 Row {
     id: root
+    width: implicitWidth
+    height: implicitHeight
 
     required property var themeState
-    property string uiFont: "Adwaita Sans"
+    property string uiFont: "Cinzel"
 
     signal suspendClicked()
     signal rebootClicked()
     signal powerOffClicked()
 
-    spacing: 8
+    spacing: 10
 
-    Rectangle {
-        visible: typeof sddm !== "undefined" && sddm ? sddm.canSuspend : true
-        height: 34
-        width: suspendText.implicitWidth + 24
-        radius: 10
-        color: suspendMouse.containsMouse
-            ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.92)
-            : ColorManager.withAlpha(root.themeState.surfaceColor, 0.85)
-        border.width: 1
-        border.color: suspendMouse.containsMouse ? root.themeState.accentColor : root.themeState.borderColor
+    Repeater {
+        model: [
+            { key: "suspend", label: "Suspender", can: (typeof sddm !== "undefined" && sddm ? sddm.canSuspend : true), accent: root.themeState.accentColor },
+            { key: "reboot",  label: "Reiniciar", can: (typeof sddm !== "undefined" && sddm ? sddm.canReboot : true),  accent: root.themeState.warningColor },
+            { key: "power",   label: "Desligar",  can: (typeof sddm !== "undefined" && sddm ? sddm.canPowerOff : true), accent: root.themeState.errorColor }
+        ]
 
-        Text {
-            id: suspendText
-            anchors.centerIn: parent
-            text: "Suspender"
-            color: suspendMouse.containsMouse ? root.themeState.accentColor : root.themeState.textColor
-            font.family: root.uiFont
-            font.pixelSize: 12
-            font.weight: Font.Medium
-        }
+        delegate: Rectangle {
+            id: pBtn
+            property var btnData: modelData
+            enabled: btnData.can
+            opacity: enabled ? (pMouse.pressed ? 0.85 : 1.0) : 0.45
+            height: 38
+            width: btnRow.implicitWidth + 26
+            radius: 12
+            color: pMouse.containsMouse
+                ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.94)
+                : ColorManager.withAlpha(root.themeState.surfaceColor, 0.88)
+            border.width: 1.5
+            border.color: pMouse.containsMouse ? btnData.accent : root.themeState.borderColor
 
-        MouseArea {
-            id: suspendMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.suspendClicked()
-        }
-    }
+            // Gilded inner hairline matching Aurelia's woodland grimoire card
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                radius: 9
+                color: "transparent"
+                border.width: 1
+                border.color: ColorManager.withAlpha(pMouse.containsMouse ? pBtn.btnData.accent : root.themeState.accentColor, pMouse.containsMouse ? 0.55 : 0.22)
+            }
 
-    Rectangle {
-        visible: typeof sddm !== "undefined" && sddm ? sddm.canReboot : true
-        height: 34
-        width: rebootText.implicitWidth + 24
-        radius: 10
-        color: rebootMouse.containsMouse
-            ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.92)
-            : ColorManager.withAlpha(root.themeState.surfaceColor, 0.85)
-        border.width: 1
-        border.color: rebootMouse.containsMouse ? root.themeState.warningColor : root.themeState.borderColor
+            Row {
+                id: btnRow
+                anchors.centerIn: parent
+                spacing: 8
 
-        Text {
-            id: rebootText
-            anchors.centerIn: parent
-            text: "Reiniciar"
-            color: rebootMouse.containsMouse ? root.themeState.warningColor : root.themeState.textColor
-            font.family: root.uiFont
-            font.pixelSize: 12
-            font.weight: Font.Medium
-        }
+                Canvas {
+                    width: 14
+                    height: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    property color iconCol: pMouse.containsMouse ? pBtn.btnData.accent : root.themeState.accentColor
+                    onIconColChanged: requestPaint()
 
-        MouseArea {
-            id: rebootMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.rebootClicked()
-        }
-    }
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.strokeStyle = iconCol
+                        ctx.fillStyle = iconCol
+                        ctx.lineWidth = 1.6
+                        ctx.lineCap = "round"
 
-    Rectangle {
-        visible: typeof sddm !== "undefined" && sddm ? sddm.canPowerOff : true
-        height: 34
-        width: powerText.implicitWidth + 24
-        radius: 10
-        color: powerMouse.containsMouse
-            ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.92)
-            : ColorManager.withAlpha(root.themeState.surfaceColor, 0.85)
-        border.width: 1
-        border.color: powerMouse.containsMouse ? root.themeState.errorColor : root.themeState.borderColor
+                        if (pBtn.btnData.key === "suspend") {
+                            ctx.beginPath()
+                            ctx.arc(7, 7, 5, 0.4, Math.PI * 1.65)
+                            ctx.stroke()
+                            ctx.beginPath()
+                            ctx.arc(9.8, 4.2, 1.1, 0, Math.PI * 2)
+                            ctx.fill()
+                        } else if (pBtn.btnData.key === "reboot") {
+                            ctx.beginPath()
+                            ctx.arc(7, 7, 4.8, 0.3, Math.PI * 1.75)
+                            ctx.stroke()
+                            ctx.beginPath()
+                            ctx.moveTo(11.5, 2.5)
+                            ctx.lineTo(12, 6)
+                            ctx.lineTo(8.5, 5.5)
+                            ctx.stroke()
+                        } else {
+                            ctx.beginPath()
+                            ctx.arc(7, 7.5, 4.8, -Math.PI * 0.32, Math.PI * 1.32)
+                            ctx.stroke()
+                            ctx.beginPath()
+                            ctx.moveTo(7, 1.5)
+                            ctx.lineTo(7, 6.5)
+                            ctx.stroke()
+                        }
+                    }
+                }
 
-        Text {
-            id: powerText
-            anchors.centerIn: parent
-            text: "Desligar"
-            color: powerMouse.containsMouse ? root.themeState.errorColor : root.themeState.textColor
-            font.family: root.uiFont
-            font.pixelSize: 12
-            font.weight: Font.Medium
-        }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: pBtn.btnData.label
+                    color: pMouse.containsMouse ? pBtn.btnData.accent : root.themeState.textColor
+                    font.family: root.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                }
+            }
 
-        MouseArea {
-            id: powerMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.powerOffClicked()
+            MouseArea {
+                id: pMouse
+                anchors.fill: parent
+                enabled: pBtn.enabled
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (pBtn.btnData.key === "suspend") root.suspendClicked()
+                    else if (pBtn.btnData.key === "reboot") root.rebootClicked()
+                    else root.powerOffClicked()
+                }
+            }
         }
     }
 }

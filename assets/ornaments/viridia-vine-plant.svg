@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 170" fill="none">
+  <!-- Spiraling woodland plant echoing the background flora in wallhaven-jexerw -->
+  <path d="M64 166 C62 124, 66 86, 64 42 C63 24, 78 16, 86 26 C92 34, 82 46, 74 40" stroke="#182018" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M64 166 C62 124, 66 86, 64 42 C63 24, 78 16, 86 26 C92 34, 82 46, 74 40" stroke="#6E9467" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Curled side tendrils -->
+  <path d="M63 114 C44 106, 28 92, 34 78 C38 68, 50 74, 46 84" stroke="#182018" stroke-width="3" stroke-linecap="round"/>
+  <path d="M65 88 C86 80, 102 68, 98 54 C94 44, 82 48, 86 58" stroke="#182018" stroke-width="3" stroke-linecap="round"/>
+  <!-- Broad base leaves -->
+  <path d="M60 154 C36 142, 22 152, 30 166 C42 168, 54 162, 60 154 Z" fill="#53764F" stroke="#182018" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M68 152 C92 140, 106 150, 98 164 C86 168, 74 160, 68 152 Z" fill="#678F61" stroke="#182018" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Glowing tiny spore buds on tendrils -->
+  <circle cx="45" cy="84" r="4" fill="#98D48B" stroke="#182018" stroke-width="2"/>
+  <circle cx="86" cy="58" r="4" fill="#E8F2DF" stroke="#182018" stroke-width="2"/>
+  <circle cx="74" cy="40" r="4.5" fill="#98D48B" stroke="#182018" stroke-width="2"/>
+</svg>

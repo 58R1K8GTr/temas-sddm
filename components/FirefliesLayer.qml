@@ -5,6 +5,9 @@ Item {
 
     // Single monochrome color per theme (yellow for Aurelia, green for Viridia)
     property color fireflyColor: "#FFD859"
+    property bool animationsEnabled: true
+
+    visible: root.animationsEnabled
 
     readonly property var wispSpecs: [
         { rx: 0.07, ry: 0.22, sz: 6, dur: 4200, pause: 600,  dx: 22,  dy: -30, maxOp: 0.92 },
@@ -81,32 +84,36 @@ Item {
                 opacity: 0.96
             }
 
-            SequentialAnimation on driftX {
+            SequentialAnimation {
+                running: root.animationsEnabled
                 loops: Animation.Infinite
-                NumberAnimation { to: wisp.spec.dx; duration: wisp.spec.dur; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0; duration: wisp.spec.dur; easing.type: Easing.InOutSine }
+                NumberAnimation { target: wisp; property: "driftX"; to: wisp.spec.dx; duration: wisp.spec.dur; easing.type: Easing.InOutSine }
+                NumberAnimation { target: wisp; property: "driftX"; to: 0; duration: wisp.spec.dur; easing.type: Easing.InOutSine }
             }
 
-            SequentialAnimation on driftY {
+            SequentialAnimation {
+                running: root.animationsEnabled
                 loops: Animation.Infinite
-                NumberAnimation { to: wisp.spec.dy; duration: wisp.spec.dur * 0.9; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 0; duration: wisp.spec.dur * 0.9; easing.type: Easing.InOutSine }
+                NumberAnimation { target: wisp; property: "driftY"; to: wisp.spec.dy; duration: wisp.spec.dur * 0.9; easing.type: Easing.InOutSine }
+                NumberAnimation { target: wisp; property: "driftY"; to: 0; duration: wisp.spec.dur * 0.9; easing.type: Easing.InOutSine }
             }
 
-            SequentialAnimation on glowOpacity {
+            SequentialAnimation {
+                running: root.animationsEnabled
                 loops: Animation.Infinite
                 PauseAnimation { duration: wisp.spec.pause }
-                NumberAnimation { from: 0.0; to: wisp.spec.maxOp; duration: wisp.spec.dur * 0.45; easing.type: Easing.InOutSine }
+                NumberAnimation { target: wisp; property: "glowOpacity"; from: 0.0; to: wisp.spec.maxOp; duration: wisp.spec.dur * 0.45; easing.type: Easing.InOutSine }
                 PauseAnimation { duration: Math.round(wisp.spec.pause * 0.45) }
-                NumberAnimation { from: wisp.spec.maxOp; to: 0.0; duration: wisp.spec.dur * 0.45; easing.type: Easing.InOutSine }
+                NumberAnimation { target: wisp; property: "glowOpacity"; from: wisp.spec.maxOp; to: 0.0; duration: wisp.spec.dur * 0.45; easing.type: Easing.InOutSine }
                 PauseAnimation { duration: Math.round(wisp.spec.pause * 0.6) }
             }
 
-            SequentialAnimation on pulseScale {
+            SequentialAnimation {
+                running: root.animationsEnabled
                 loops: Animation.Infinite
                 PauseAnimation { duration: wisp.spec.pause }
-                NumberAnimation { from: 0.65; to: 1.15; duration: wisp.spec.dur * 0.45; easing.type: Easing.InOutSine }
-                NumberAnimation { from: 1.15; to: 0.65; duration: wisp.spec.dur * 0.45; easing.type: Easing.InOutSine }
+                NumberAnimation { target: wisp; property: "pulseScale"; from: 0.65; to: 1.15; duration: wisp.spec.dur * 0.45; easing.type: Easing.InOutSine }
+                NumberAnimation { target: wisp; property: "pulseScale"; from: 1.15; to: 0.65; duration: wisp.spec.dur * 0.45; easing.type: Easing.InOutSine }
             }
         }
     }

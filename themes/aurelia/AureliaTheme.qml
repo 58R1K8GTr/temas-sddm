@@ -36,6 +36,7 @@ Item {
         : "Liberation Serif"
     readonly property string uiFont: "Adwaita Sans"
 
+    readonly property bool enableAnimations: ColorManager.boolConfig(root.cfg, "enableAnimations", true)
     readonly property real overlayOpacity: ColorManager.realConfig(root.cfg, "overlayOpacity", 0.18)
     readonly property bool use24hClock: ColorManager.boolConfig(root.cfg, "use24hClock", true)
     readonly property bool showUserAvatar: ColorManager.boolConfig(root.cfg, "showUserAvatar", true)
@@ -43,7 +44,7 @@ Item {
     readonly property bool showKeyboardLayout: ColorManager.boolConfig(root.cfg, "showKeyboardLayout", true)
     readonly property bool allowEmptyPassword: ColorManager.boolConfig(root.cfg, "allowEmptyPassword", false)
     readonly property bool clearPasswordOnError: ColorManager.boolConfig(root.cfg, "clearPasswordOnError", true)
-    readonly property int configuredCardWidth: ColorManager.intConfig(root.cfg, "cardWidth", 390)
+    readonly property int configuredCardWidth: ColorManager.intConfig(root.cfg, "cardWidth", 360)
     readonly property int cardWidth: Math.max(280, Math.min(configuredCardWidth, root.width - 48))
 
     function focusPassword() {
@@ -76,59 +77,55 @@ Item {
     FirefliesLayer {
         anchors.fill: parent
         fireflyColor: root.themeState.fireflyColor
+        animationsEnabled: root.enableAnimations
     }
 
-    // Light floating butterfly accent only (no branches, no creature)
-    Item {
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.topMargin: 118
-        anchors.rightMargin: 70
-        width: 40
-        height: 34
-        rotation: -14
-        visible: root.width >= 760
-
-        Image {
-            anchors.fill: parent
-            source: ColorManager.butterflySvg(root.themeState.accentColor)
-            fillMode: Image.PreserveAspectFit
-            opacity: 0.88
-            smooth: true
-        }
-
-        SequentialAnimation on y {
-            loops: Animation.Infinite
-            NumberAnimation { to: 110; duration: 2400; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 118; duration: 2400; easing.type: Easing.InOutSine }
-        }
-    }
-
-    // Top-right keyboard layout pill
+    // Top-right gilded keyboard layout pill
     Rectangle {
         visible: root.showKeyboardLayout && typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.layouts.length > 0
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: 22
-        height: 32
-        width: layoutLabel.implicitWidth + 24
-        radius: 10
+        height: 36
+        width: layoutRow.implicitWidth + 26
+        radius: 12
         color: layoutMouse.containsMouse
-            ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.92)
-            : ColorManager.withAlpha(root.themeState.surfaceColor, 0.84)
-        border.width: 1
+            ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.94)
+            : ColorManager.withAlpha(root.themeState.surfaceColor, 0.88)
+        border.width: 1.5
         border.color: layoutMouse.containsMouse ? root.themeState.accentColor : root.themeState.borderColor
 
-        Text {
-            id: layoutLabel
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 3
+            radius: 9
+            color: "transparent"
+            border.width: 1
+            border.color: ColorManager.withAlpha(root.themeState.accentColor, layoutMouse.containsMouse ? 0.50 : 0.22)
+        }
+
+        Row {
+            id: layoutRow
             anchors.centerIn: parent
-            text: (typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.currentLayout >= 0 && keyboard.currentLayout < keyboard.layouts.length)
-                ? ("Teclado: " + keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase())
-                : "Teclado"
-            color: root.themeState.subtextColor
-            font.family: root.uiFont
-            font.pixelSize: 11
-            font.weight: Font.Medium
+            spacing: 7
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "✦"
+                color: root.themeState.accentColor
+                font.pixelSize: 10
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: (typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.currentLayout >= 0 && keyboard.currentLayout < keyboard.layouts.length)
+                    ? ("Teclado: " + keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase())
+                    : "Teclado"
+                color: root.themeState.textColor
+                font.family: root.fantasyFont
+                font.pixelSize: 12
+                font.weight: Font.Medium
+            }
         }
 
         MouseArea {
@@ -145,58 +142,66 @@ Item {
         }
     }
 
-    // Loose handwritten notepad + golden grimoire login card
-    Grid {
-        anchors.centerIn: parent
-        columns: root.wideLayout ? 2 : 1
-        columnSpacing: 46
-        rowSpacing: 24
-        verticalItemAlignment: Grid.AlignVCenter
-        horizontalItemAlignment: Grid.AlignHCenter
+    // Loose handwritten notepad anchored top-left (leaves center wallpaper open)
+    ParchmentNote {
+        id: parchmentNote
+        x: root.wideLayout ? 36 : Math.round((root.width - width) / 2)
+        y: root.wideLayout ? 34 : Math.max(20, Math.round(root.height * 0.05))
+        scale: root.wideLayout ? 0.92 : 0.84
+        transformOrigin: Item.TopLeft
+        themeState: root.themeState
+        handwritingFont: root.handwritingFont
+        fantasyFont: root.fantasyFont
+        noteTitle: "Diário do Bosque"
+        noteSubtitle: "Que a luz guie seus passos"
+        noteRotation: -2.4
+        use24h: root.use24hClock
+        hostName: typeof sddm !== "undefined" && sddm ? sddm.hostName : ""
+    }
 
-        ParchmentNote {
-            themeState: root.themeState
-            handwritingFont: root.handwritingFont
-            fantasyFont: root.fantasyFont
-            noteTitle: "Diário do Bosque"
-            noteSubtitle: "Que a luz guie seus passos"
-            noteRotation: -2.8
-            use24h: root.use24hClock
-            hostName: typeof sddm !== "undefined" && sddm ? sddm.hostName : ""
-        }
+    // Login card anchored right-side vertically centered (leaves center wallpaper open)
+    LoginCard {
+        id: loginCard
+        x: root.wideLayout ? (root.width - width - 42) : Math.round((root.width - width) / 2)
+        y: root.wideLayout ? Math.round((root.height - height) / 2) : Math.min(root.height - height - 72, parchmentNote.y + parchmentNote.height * 0.84 + 16)
+        themeState: root.themeState
+        fantasyFont: root.fantasyFont
+        uiFont: root.uiFont
+        cardWidth: root.cardWidth
+        cardRadius: 16
+        surfaceOpacity: 0.90
+        showUserAvatar: root.showUserAvatar
+        ignoreDefaultFaceIcon: root.ignoreDefaultFaceIcon
+        showOrnaments: true
+        allowEmptyPassword: root.allowEmptyPassword
+        clearPasswordOnError: root.clearPasswordOnError
 
-        LoginCard {
-            id: loginCard
-            themeState: root.themeState
-            fantasyFont: root.fantasyFont
-            uiFont: root.uiFont
-            cardWidth: root.cardWidth
-            cardRadius: 16
-            surfaceOpacity: 0.90
-            showUserAvatar: root.showUserAvatar
-            ignoreDefaultFaceIcon: root.ignoreDefaultFaceIcon
-            showOrnaments: true
-            allowEmptyPassword: root.allowEmptyPassword
-            clearPasswordOnError: root.clearPasswordOnError
-
-            onLoginSubmitted: function(username, password) {
-                root.loginSubmitted(username, password)
-            }
+        onLoginSubmitted: function(username, password) {
+            root.loginSubmitted(username, password)
         }
     }
 
-    // Bottom-left session selector
+    // Bottom-left gilded session selector
     Rectangle {
         visible: root.sessionCount > 0
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.margins: 22
-        height: 34
-        width: sessionRow.implicitWidth + 20
-        radius: 10
-        color: ColorManager.withAlpha(root.themeState.surfaceColor, 0.85)
-        border.width: 1
+        height: 38
+        width: sessionRow.implicitWidth + 24
+        radius: 12
+        color: ColorManager.withAlpha(root.themeState.surfaceColor, 0.88)
+        border.width: 1.5
         border.color: root.themeState.borderColor
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 3
+            radius: 9
+            color: "transparent"
+            border.width: 1
+            border.color: ColorManager.withAlpha(root.themeState.accentColor, 0.22)
+        }
 
         Row {
             id: sessionRow
@@ -205,18 +210,20 @@ Item {
 
             Rectangle {
                 visible: root.sessionCount > 1
-                width: 22
-                height: 22
-                radius: 6
+                width: 24
+                height: 24
+                radius: 7
                 anchors.verticalCenter: parent.verticalCenter
                 color: prevSesMouse.containsMouse ? root.themeState.surfaceAltColor : "transparent"
+                border.width: 1
+                border.color: prevSesMouse.containsMouse ? root.themeState.accentColor : "transparent"
 
                 Text {
                     anchors.centerIn: parent
                     text: "‹"
-                    color: root.themeState.textColor
+                    color: prevSesMouse.containsMouse ? root.themeState.accentColor : root.themeState.textColor
                     font.family: root.uiFont
-                    font.pixelSize: 14
+                    font.pixelSize: 15
                 }
 
                 MouseArea {
@@ -235,25 +242,27 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Sessão: " + root.selectedSessionName
                 color: root.themeState.textColor
-                font.family: root.uiFont
+                font.family: root.fantasyFont
                 font.pixelSize: 12
                 font.weight: Font.Medium
             }
 
             Rectangle {
                 visible: root.sessionCount > 1
-                width: 22
-                height: 22
-                radius: 6
+                width: 24
+                height: 24
+                radius: 7
                 anchors.verticalCenter: parent.verticalCenter
                 color: nextSesMouse.containsMouse ? root.themeState.surfaceAltColor : "transparent"
+                border.width: 1
+                border.color: nextSesMouse.containsMouse ? root.themeState.accentColor : "transparent"
 
                 Text {
                     anchors.centerIn: parent
                     text: "›"
-                    color: root.themeState.textColor
+                    color: nextSesMouse.containsMouse ? root.themeState.accentColor : root.themeState.textColor
                     font.family: root.uiFont
-                    font.pixelSize: 14
+                    font.pixelSize: 15
                 }
 
                 MouseArea {
@@ -270,13 +279,13 @@ Item {
         }
     }
 
-    // Bottom-right power controls
+    // Bottom-right gilded power controls
     PowerBar {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         anchors.margins: 22
         themeState: root.themeState
-        uiFont: root.uiFont
+        uiFont: root.fantasyFont
 
         onSuspendClicked: root.suspendRequested()
         onRebootClicked: root.rebootRequested()

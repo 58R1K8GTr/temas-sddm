@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 110" fill="none">
+  <!-- Wrought-iron gothic candle sconce with warm amber flame -->
+  <path d="M32 104 L32 82 M18 92 Q32 80 46 92 M22 104 L42 104" stroke="#7E8CB8" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Candle wax body -->
+  <rect x="26" y="42" width="12" height="40" rx="2" fill="#D9D7E3" stroke="#535C82" stroke-width="1.5"/>
+  <path d="M26 48 Q29 56 32 49 Q35 58 38 47" stroke="#A6A8BA" stroke-width="1.5" fill="none"/>
+  <!-- Drip holder -->
+  <path d="M20 82 L44 82 L40 87 L24 87 Z" fill="#535C82"/>
+  <!-- Flame -->
+  <path d="M32 12 C38 22, 39 34, 32 39 C25 34, 26 22, 32 12 Z" fill="#F29E6B" opacity="0.85"/>
+  <path d="M32 19 C35 26, 36 33, 32 37 C28 33, 29 26, 32 19 Z" fill="#FFE0A6"/>
+</svg>
