@@ -233,32 +233,12 @@ Rectangle {
             opacity: 0.92
         }
 
-        // Readable Gothic sanctuary title
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "Catedral de Nocturna"
-            color: root.themeState.accentColor
-            font.family: root.gothicFont
-            font.pixelSize: 23
-            font.letterSpacing: 1.2
-        }
-
         // Rose-window backdrop + fleur-de-lis circular border + user portrait
         Item {
             visible: root.showUserAvatar
             anchors.horizontalCenter: parent.horizontalCenter
             width: 158
             height: 146
-
-            // Gothic rose window tracery behind the portrait
-            TintedOrnament {
-                anchors.centerIn: parent
-                width: 154
-                height: 154
-                source: "../../assets/ornaments/nocturna-window-circle.svg"
-                tintColor: root.themeState.accentColor
-                opacity: 0.22
-            }
 
             // User's ornate circular fleur-de-lis border around the portrait
             TintedOrnament {
