@@ -196,19 +196,20 @@ Item {
                 spacing: 8
 
                 Rectangle {
-                    visible: root.sessionCount > 1
                     width: 22
                     height: 22
                     radius: 5
                     anchors.verticalCenter: parent.verticalCenter
-                    color: prevSesMouse.containsMouse ? root.themeState.accentColor : root.themeState.surfaceAltColor
+                    enabled: root.sessionCount > 1
+                    opacity: enabled ? 1.0 : 0.35
+                    color: prevSesMouse.containsMouse && enabled ? root.themeState.accentColor : root.themeState.surfaceAltColor
                     border.width: 1.5
                     border.color: "#182018"
 
                     Text {
                         anchors.centerIn: parent
                         text: "◀"
-                        color: prevSesMouse.containsMouse ? root.themeState.accentTextColor : root.themeState.textColor
+                        color: prevSesMouse.containsMouse && parent.enabled ? root.themeState.accentTextColor : root.themeState.textColor
                         font.family: root.monoFont
                         font.pixelSize: 10
                     }
@@ -216,8 +217,9 @@ Item {
                     MouseArea {
                         id: prevSesMouse
                         anchors.fill: parent
+                        enabled: parent.enabled
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         onClicked: {
                             root.sessionPrevRequested()
                             loginConsole.focusPassword()
@@ -235,19 +237,20 @@ Item {
                 }
 
                 Rectangle {
-                    visible: root.sessionCount > 1
                     width: 22
                     height: 22
                     radius: 5
                     anchors.verticalCenter: parent.verticalCenter
-                    color: nextSesMouse.containsMouse ? root.themeState.accentColor : root.themeState.surfaceAltColor
+                    enabled: root.sessionCount > 1
+                    opacity: enabled ? 1.0 : 0.35
+                    color: nextSesMouse.containsMouse && enabled ? root.themeState.accentColor : root.themeState.surfaceAltColor
                     border.width: 1.5
                     border.color: "#182018"
 
                     Text {
                         anchors.centerIn: parent
                         text: "▶"
-                        color: nextSesMouse.containsMouse ? root.themeState.accentTextColor : root.themeState.textColor
+                        color: nextSesMouse.containsMouse && parent.enabled ? root.themeState.accentTextColor : root.themeState.textColor
                         font.family: root.monoFont
                         font.pixelSize: 10
                     }
@@ -255,8 +258,9 @@ Item {
                     MouseArea {
                         id: nextSesMouse
                         anchors.fill: parent
+                        enabled: parent.enabled
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         onClicked: {
                             root.sessionNextRequested()
                             loginConsole.focusPassword()

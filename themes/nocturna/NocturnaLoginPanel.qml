@@ -1,36 +1,33 @@
 import QtQuick 2.0
 import "../../utils/ColorManager.js" as ColorManager
 
-Rectangle {
+Item {
     id: root
 
     required property var themeState
     property string gothicFont: "NocturnaGothic"
     property string serifFont: "Cinzel"
     property string bodyFont: "Liberation Serif"
-    property int panelWidth: 452
-    property bool showUserAvatar: true
-    property bool ignoreDefaultFaceIcon: true
+    property bool use24h: true
+    property string selectedSessionName: "Sessão padrão"
+    property int selectedSessionIndex: 0
+    property int sessionCount: 0
     property bool allowEmptyPassword: false
     property bool clearPasswordOnError: true
 
+    // Live system status injected from NocturnaTheme
+    property string internetText: "Verificando..."
+    property bool internetConnected: false
+    property string batteryText: "Energia AC"
+    property bool hasBattery: false
+    property int batteryPercent: -1
+    property bool batteryCharging: false
+
+    // Always display login username, never full name
     property int selectedUserIndex: (typeof userModel !== "undefined" && userModel && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
     property string selectedUser: (userRepeater.count > 0 && selectedUserIndex >= 0 && selectedUserIndex < userRepeater.count && userRepeater.itemAt(selectedUserIndex))
         ? userRepeater.itemAt(selectedUserIndex).userName
         : ((typeof userModel !== "undefined" && userModel && userModel.lastUser) ? userModel.lastUser : "")
-    property string selectedRealName: (userRepeater.count > 0 && selectedUserIndex >= 0 && selectedUserIndex < userRepeater.count && userRepeater.itemAt(selectedUserIndex))
-        ? userRepeater.itemAt(selectedUserIndex).userRealName
-        : selectedUser
-    property string selectedUserIcon: (userRepeater.count > 0 && selectedUserIndex >= 0 && selectedUserIndex < userRepeater.count && userRepeater.itemAt(selectedUserIndex))
-        ? userRepeater.itemAt(selectedUserIndex).userIcon
-        : ""
-
-    readonly property bool isCustomAvatarPath: ColorManager.isCustomUserIcon(root.selectedUserIcon, root.ignoreDefaultFaceIcon)
-    readonly property string resolvedAvatarUrl: isCustomAvatarPath ? ColorManager.resolveImageUrl(root.selectedUserIcon) : ""
-    readonly property bool hasCustomAvatar: resolvedAvatarUrl !== ""
-        && avatarProbe.status === Image.Ready
-        && avatarProbe.implicitWidth > 0
-        && avatarProbe.implicitHeight > 0
 
     property bool showPassword: false
     property bool loggingIn: false
@@ -38,33 +35,42 @@ Rectangle {
     property string statusMessage: ""
     property color statusColor: root.themeState.errorColor
 
+    property string timeText: ""
+    property string weekdayText: ""
+    property string dateText: ""
+
+    readonly property bool hasCapsLock: typeof keyboard !== "undefined" && keyboard && keyboard.capsLock
+
     signal loginSubmitted(string username, string password)
+    signal sessionPrevRequested()
+    signal sessionNextRequested()
 
-    width: root.panelWidth
-    implicitHeight: Math.max(576, contentCol.implicitHeight + 116)
-    radius: 10
-    color: ColorManager.withAlpha(root.themeState.surfaceColor, 0.92)
-    border.width: 2
-    border.color: root.hasError ? root.themeState.errorColor : root.themeState.borderColor
+    // Preserves the exact 1344x756 (16:9) ratio of nocturna-login-frame.png
+    width: 1120
+    height: Math.round(width * (756 / 1344))
 
-    Image {
-        id: avatarProbe
-        visible: false
-        source: root.resolvedAvatarUrl
-        onSourceChanged: {
-            avatarCanvas.canvasImageReady = false
-            if (status === Image.Ready && root.resolvedAvatarUrl !== "") {
-                avatarCanvas.loadImage(source)
+    function updateClock() {
+        var now = new Date()
+        var hours = now.getHours()
+        var minutes = now.getMinutes()
+        var minStr = (minutes < 10 ? "0" : "") + minutes
+
+        if (root.use24h) {
+            var hStr = (hours < 10 ? "0" : "") + hours
+            root.timeText = hStr + ":" + minStr
+        } else {
+            var suffix = hours >= 12 ? "PM" : "AM"
+            var h12 = hours % 12
+            if (h12 === 0) {
+                h12 = 12
             }
+            root.timeText = h12 + ":" + minStr + " " + suffix
         }
-        onStatusChanged: {
-            if (status === Image.Ready && root.resolvedAvatarUrl !== "") {
-                avatarCanvas.loadImage(source)
-            } else if (status !== Image.Loading) {
-                avatarCanvas.canvasImageReady = false
-            }
-            avatarCanvas.requestPaint()
-        }
+
+        var dias = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]
+        var meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+        root.weekdayText = dias[now.getDay()]
+        root.dateText = now.getDate() + " " + meses[now.getMonth()]
     }
 
     function focusPassword() {
@@ -131,229 +137,140 @@ Rectangle {
         root.loginSubmitted(user, pass)
     }
 
-    // =========================================================================
-    // USER'S GOTHIC CORNER & EDGE ORNAMENTS INSIDE THE LOGIN PANEL
-    // =========================================================================
-    TintedOrnament {
-        x: 12; y: 12; width: 66; height: 68
-        source: "../../assets/ornaments/nocturna-login-left-top-border.svg"
-        tintColor: root.themeState.accentColor
-        opacity: 0.85
-    }
-    TintedOrnament {
-        x: parent.width - width - 12; y: 12; width: 68; height: 66
-        source: "../../assets/ornaments/nocturna-login-right-top-border.svg"
-        tintColor: root.themeState.accentColor
-        opacity: 0.85
-    }
-    TintedOrnament {
-        x: 12; y: parent.height - height - 12; width: 68; height: 66
-        source: "../../assets/ornaments/nocturna-login-left-bottom-border.svg"
-        tintColor: root.themeState.accentColor
-        opacity: 0.85
-    }
-    TintedOrnament {
-        x: parent.width - width - 12; y: parent.height - height - 12; width: 66; height: 68
-        source: "../../assets/ornaments/nocturna-login-right-bottom-border.svg"
-        tintColor: root.themeState.accentColor
-        opacity: 0.85
+    Component.onCompleted: updateClock()
+
+    Timer {
+        interval: 1000
+        running: root.visible
+        repeat: true
+        onTriggered: root.updateClock()
     }
 
-    // Top & bottom center edge ornaments
-    TintedOrnament {
-        anchors.top: parent.top
-        anchors.topMargin: 10
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 210
-        height: 42
-        source: "../../assets/ornaments/nocturna-login-top-or-bottom-separator.svg"
-        tintColor: root.themeState.accentColor
-        opacity: 0.72
-    }
-    TintedOrnament {
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 10
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 210
-        height: 42
-        source: "../../assets/ornaments/nocturna-login-top-or-bottom-separator.svg"
-        tintColor: root.themeState.accentColor
-        opacity: 0.72
-    }
-
-    // Left & right center edge vertical ornaments
-    TintedOrnament {
-        anchors.left: parent.left
-        anchors.leftMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
-        width: 28
-        height: 138
-        source: "../../assets/ornaments/nocturna-login-left-or-right-separator.svg"
-        tintColor: root.themeState.accentColor
-        opacity: 0.72
-    }
-    TintedOrnament {
-        anchors.right: parent.right
-        anchors.rightMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
-        width: 28
-        height: 138
-        source: "../../assets/ornaments/nocturna-login-left-or-right-separator.svg"
-        tintColor: root.themeState.accentColor
-        opacity: 0.72
-    }
-
-    // Hidden repeater to read SDDM userModel roles
     Repeater {
         id: userRepeater
         model: typeof userModel !== "undefined" ? userModel : null
         delegate: Item {
             property string userName: name || ""
-            property string userRealName: (typeof realName !== "undefined" && realName) ? realName : (name || "")
-            property string userIcon: (typeof icon !== "undefined" && icon) ? icon : ""
         }
     }
 
+    // User's painted Gothic cathedral triptych frame
+    Image {
+        anchors.fill: parent
+        source: "../../assets/imagens_png/nocturna-login-frame.png"
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+    }
+
+    // =========================================================================
+    // LEFT ARCH — TOP SLOT: DATA & HORA
+    // =========================================================================
     Column {
-        id: contentCol
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 52
-        anchors.rightMargin: 52
-        spacing: 12
+        x: root.width * 0.13
+        y: root.height * 0.585
+        width: root.width * 0.145
+        spacing: 2
 
-        // User's carved Gothic header ornament
-        TintedOrnament {
+        Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 204
-            height: 58
-            source: "../../assets/ornaments/nocturna-login-header-separator.svg"
-            tintColor: root.themeState.accentColor
-            opacity: 0.92
+            text: root.timeText
+            color: root.themeState.textColor
+            font.family: root.gothicFont
+            font.pixelSize: Math.max(18, Math.round(root.height * 0.056))
+            lineHeight: 0.9
         }
 
-        // Rose-window backdrop + fleur-de-lis circular border + user portrait
-        Item {
-            visible: root.showUserAvatar
+        Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 158
-            height: 146
+            text: root.weekdayText + ", " + root.dateText
+            color: root.themeState.accentColor
+            font.family: root.serifFont
+            font.pixelSize: Math.max(9, Math.round(root.height * 0.019))
+            elide: Text.ElideRight
+        }
+    }
 
-            // User's ornate circular fleur-de-lis border around the portrait
-            TintedOrnament {
-                anchors.centerIn: parent
-                width: 126
-                height: 126
-                source: "../../assets/ornaments/nocturna-login-image-border2.svg"
-                tintColor: root.themeState.accentColor
-                opacity: 0.92
-            }
+    // =========================================================================
+    // LEFT ARCH — BOTTOM SLOT: BATERIA
+    // =========================================================================
+    Column {
+        x: root.width * 0.13
+        y: root.height * 0.768
+        width: root.width * 0.145
+        spacing: 3
 
-            Rectangle {
-                anchors.centerIn: parent
-                width: 84
-                height: 84
-                radius: 42
-                color: root.themeState.surfaceAltColor
-                border.width: 2
-                border.color: root.themeState.accentColor
-
-                Canvas {
-                    id: avatarCanvas
-                    property bool canvasImageReady: false
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    visible: root.hasCustomAvatar && canvasImageReady
-                    antialiasing: true
-
-                    Component.onCompleted: {
-                        if (avatarProbe.status === Image.Ready && root.resolvedAvatarUrl !== "") {
-                            loadImage(root.resolvedAvatarUrl)
-                        }
-                    }
-                    onImageLoaded: {
-                        canvasImageReady = isImageLoaded(root.resolvedAvatarUrl)
-                        requestPaint()
-                    }
-                    onWidthChanged: requestPaint()
-                    onHeightChanged: requestPaint()
-
-                    onPaint: {
-                        var ctx = getContext("2d")
-                        ctx.clearRect(0, 0, width, height)
-                        var src = root.resolvedAvatarUrl
-                        if (!root.hasCustomAvatar || !isImageLoaded(src)) {
-                            return
-                        }
-                        var iw = avatarProbe.implicitWidth
-                        var ih = avatarProbe.implicitHeight
-                        if (iw <= 0 || ih <= 0) {
-                            return
-                        }
-                        var r = Math.min(width, height) / 2
-                        ctx.save()
-                        ctx.beginPath()
-                        ctx.arc(width / 2, height / 2, r, 0, Math.PI * 2)
-                        ctx.closePath()
-                        ctx.clip()
-
-                        var scale = Math.max(width / iw, height / ih)
-                        var dw = iw * scale
-                        var dh = ih * scale
-                        ctx.drawImage(src, (width - dw) / 2, (height - dh) / 2, dw, dh)
-                        ctx.restore()
-                    }
-                }
-
-                // Default Gothic initial crest ONLY when user has no personal photo
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    radius: width / 2
-                    color: root.themeState.surfaceColor
-                    visible: !avatarCanvas.visible
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: root.selectedRealName !== ""
-                            ? root.selectedRealName.charAt(0).toUpperCase()
-                            : "N"
-                        color: root.themeState.accentColor
-                        font.family: root.gothicFont
-                        font.pixelSize: 38
-                    }
-                }
-            }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "BATERIA"
+            color: root.themeState.accentColor
+            font.family: root.serifFont
+            font.pixelSize: Math.max(9, Math.round(root.height * 0.018))
+            font.weight: Font.DemiBold
+            font.letterSpacing: 1.1
         }
 
-        // User name & switcher (large legible font)
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: root.batteryText
+            color: root.hasBattery && root.batteryPercent <= 20 && !root.batteryCharging
+                ? root.themeState.errorColor
+                : root.themeState.textColor
+            font.family: root.bodyFont
+            font.pixelSize: Math.max(9, Math.round(root.height * 0.020))
+            elide: Text.ElideRight
+        }
+    }
+
+    // =========================================================================
+    // CENTER ARCH — LOGIN USERNAME, PASSWORD (PNG), LOGIN BUTTON (PNG)
+    // =========================================================================
+    Column {
+        x: root.width * 0.355
+        y: root.height * 0.455
+        width: root.width * 0.29
+        spacing: Math.round(root.height * 0.022)
+
+        // Login username + stylized Gothic diamond arrows to switch users
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
 
-            Rectangle {
-                visible: userRepeater.count > 1
-                width: 30
-                height: 30
-                radius: 4
+            // Stylized Gothic left arrow
+            Item {
+                width: 22
+                height: 22
                 anchors.verticalCenter: parent.verticalCenter
-                color: prevUMouse.containsMouse ? root.themeState.surfaceAltColor : "transparent"
-                border.width: 1
-                border.color: prevUMouse.containsMouse ? root.themeState.accentColor : root.themeState.borderColor
+                enabled: userRepeater.count > 1
+                opacity: enabled ? (prevUMouse.containsMouse ? 1.0 : 0.85) : 0.30
 
-                Text {
-                    anchors.centerIn: parent
-                    text: "‹"
-                    color: root.themeState.textColor
-                    font.pixelSize: 18
+                Canvas {
+                    anchors.fill: parent
+                    antialiasing: true
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.strokeStyle = "#9EB8FF"
+                        ctx.fillStyle = "rgba(158, 184, 255, 0.24)"
+                        ctx.lineWidth = 1.4
+                        ctx.beginPath()
+                        ctx.moveTo(15, 3)
+                        ctx.lineTo(5, 11)
+                        ctx.lineTo(15, 19)
+                        ctx.lineTo(11, 11)
+                        ctx.closePath()
+                        ctx.fill()
+                        ctx.stroke()
+                    }
                 }
 
                 MouseArea {
                     id: prevUMouse
                     anchors.fill: parent
+                    enabled: parent.enabled
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: {
                         root.prevUser()
                         root.focusPassword()
@@ -361,50 +278,48 @@ Rectangle {
                 }
             }
 
-            Column {
+            Text {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
-
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: root.selectedRealName || "Viajante"
-                    color: root.themeState.textColor
-                    font.family: root.gothicFont
-                    font.pixelSize: 28
-                }
-
-                Text {
-                    visible: root.selectedUser !== "" && root.selectedUser !== root.selectedRealName
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "@" + root.selectedUser
-                    color: root.themeState.subtextColor
-                    font.family: root.bodyFont
-                    font.pixelSize: 14
-                }
+                text: root.selectedUser || "viajante"
+                color: root.themeState.textColor
+                font.family: root.gothicFont
+                font.pixelSize: Math.max(20, Math.round(root.height * 0.054))
             }
 
-            Rectangle {
-                visible: userRepeater.count > 1
-                width: 30
-                height: 30
-                radius: 4
+            // Stylized Gothic right arrow
+            Item {
+                width: 22
+                height: 22
                 anchors.verticalCenter: parent.verticalCenter
-                color: nextUMouse.containsMouse ? root.themeState.surfaceAltColor : "transparent"
-                border.width: 1
-                border.color: nextUMouse.containsMouse ? root.themeState.accentColor : root.themeState.borderColor
+                enabled: userRepeater.count > 1
+                opacity: enabled ? (nextUMouse.containsMouse ? 1.0 : 0.85) : 0.30
 
-                Text {
-                    anchors.centerIn: parent
-                    text: "›"
-                    color: root.themeState.textColor
-                    font.pixelSize: 18
+                Canvas {
+                    anchors.fill: parent
+                    antialiasing: true
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.strokeStyle = "#9EB8FF"
+                        ctx.fillStyle = "rgba(158, 184, 255, 0.24)"
+                        ctx.lineWidth = 1.4
+                        ctx.beginPath()
+                        ctx.moveTo(7, 3)
+                        ctx.lineTo(17, 11)
+                        ctx.lineTo(7, 19)
+                        ctx.lineTo(11, 11)
+                        ctx.closePath()
+                        ctx.fill()
+                        ctx.stroke()
+                    }
                 }
 
                 MouseArea {
                     id: nextUMouse
                     anchors.fill: parent
+                    enabled: parent.enabled
                     hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: {
                         root.nextUser()
                         root.focusPassword()
@@ -413,140 +328,113 @@ Rectangle {
             }
         }
 
-        // User's Gothic spear/fleur-de-lis separator between user and password
-        TintedOrnament {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 220
-            height: 44
-            source: "../../assets/ornaments/nocturna-login-top-or-bottom-separator.svg"
-            tintColor: root.themeState.accentColor
-            opacity: 0.85
-        }
-
-        // Password field (legible 16px serif text)
-        Rectangle {
+        // Password input using user's nocturna-password-input.png
+        Item {
             width: parent.width
-            height: 48
-            radius: 6
-            color: root.themeState.surfaceAltColor
-            border.width: passwordInput.activeFocus || root.hasError ? 2 : 1.5
-            border.color: root.hasError
-                ? root.themeState.errorColor
-                : (passwordInput.activeFocus ? root.themeState.accentColor : root.themeState.borderColor)
+            height: Math.round(width / 3.8)
 
-            TextInput {
-                id: passwordInput
-                anchors.left: parent.left
-                anchors.right: toggleVisBtn.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.leftMargin: 16
-                anchors.rightMargin: 8
+            Image {
+                anchors.fill: parent
+                source: "../../assets/imagens_png/nocturna-password-input.png"
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+            }
 
-                color: root.themeState.textColor
-                selectionColor: root.themeState.accentColor
-                selectedTextColor: root.themeState.accentTextColor
-                font.family: root.bodyFont
-                font.pixelSize: 16
-                echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
-                passwordCharacter: "◆"
-                verticalAlignment: TextInput.AlignVCenter
-                clip: true
-                enabled: !root.loggingIn
+            Item {
+                x: parent.width * 0.09
+                y: parent.height * 0.24
+                width: parent.width * 0.82
+                height: parent.height * 0.52
 
-                onTextChanged: {
-                    if (root.hasError && text.length > 0) {
-                        root.clearStatus()
-                    }
-                }
+                TextInput {
+                    id: passwordInput
+                    anchors.left: parent.left
+                    anchors.right: toggleVisText.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 6
 
-                Keys.onReturnPressed: root.submitLogin()
-                Keys.onEnterPressed: root.submitLogin()
-
-                Text {
-                    anchors.fill: parent
-                    verticalAlignment: Text.AlignVCenter
-                    text: "Palavra-chave..."
-                    color: root.themeState.subtextColor
+                    color: root.themeState.textColor
+                    selectionColor: root.themeState.accentColor
+                    selectedTextColor: root.themeState.accentTextColor
                     font.family: root.bodyFont
-                    font.pixelSize: 15
-                    font.italic: true
-                    visible: passwordInput.text.length === 0
-                }
-            }
+                    font.pixelSize: Math.max(13, Math.round(root.height * 0.026))
+                    echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
+                    passwordCharacter: "◆"
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    enabled: !root.loggingIn
 
-            Rectangle {
-                id: toggleVisBtn
-                width: 66
-                height: 30
-                radius: 4
-                anchors.right: parent.right
-                anchors.rightMargin: 8
-                anchors.verticalCenter: parent.verticalCenter
-                color: visMouse.containsMouse ? root.themeState.surfaceColor : "transparent"
-                border.width: 1
-                border.color: root.showPassword ? root.themeState.accentColor : root.themeState.borderColor
+                    onTextChanged: {
+                        if (root.hasError && text.length > 0) {
+                            root.clearStatus()
+                        }
+                    }
+
+                    Keys.onReturnPressed: root.submitLogin()
+                    Keys.onEnterPressed: root.submitLogin()
+
+                    Text {
+                        anchors.fill: parent
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Palavra-chave..."
+                        color: "#99A6B1D1"
+                        font.family: root.bodyFont
+                        font.pixelSize: Math.max(12, Math.round(root.height * 0.024))
+                        font.italic: true
+                        visible: passwordInput.text.length === 0
+                    }
+                }
 
                 Text {
-                    anchors.centerIn: parent
+                    id: toggleVisText
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
                     text: root.showPassword ? "Ocultar" : "Ver"
-                    color: root.showPassword ? root.themeState.accentColor : root.themeState.subtextColor
+                    color: (root.showPassword || visMouse.containsMouse) ? root.themeState.accentColor : root.themeState.subtextColor
                     font.family: root.serifFont
-                    font.pixelSize: 12
+                    font.pixelSize: Math.max(10, Math.round(root.height * 0.019))
                     font.weight: Font.Medium
-                }
 
-                MouseArea {
-                    id: visMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.showPassword = !root.showPassword
-                        passwordInput.forceActiveFocus()
+                    MouseArea {
+                        id: visMouse
+                        anchors.fill: parent
+                        anchors.margins: -6
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.showPassword = !root.showPassword
+                            passwordInput.forceActiveFocus()
+                        }
                     }
                 }
             }
         }
 
-        // Caps Lock warning
-        Rectangle {
-            visible: typeof keyboard !== "undefined" && keyboard && keyboard.capsLock
-            width: parent.width
-            height: 30
-            radius: 4
-            color: root.themeState.surfaceAltColor
-            border.width: 1
-            border.color: root.themeState.warningColor
+        // Login button using user's nocturna-login-button.png
+        Item {
+            width: parent.width * 0.90
+            height: Math.round(width / 3.0)
+            anchors.horizontalCenter: parent.horizontalCenter
+            opacity: root.loggingIn ? 0.72 : (loginMouse.pressed ? 0.86 : 1.0)
+            scale: loginMouse.containsMouse && !loginMouse.pressed ? 1.02 : 1.0
 
-            Text {
-                anchors.centerIn: parent
-                text: "◆  CAPS LOCK ATIVADO  ◆"
-                color: root.themeState.warningColor
-                font.family: root.serifFont
-                font.pixelSize: 12
-                font.weight: Font.DemiBold
+            Image {
+                anchors.fill: parent
+                source: "../../assets/imagens_png/nocturna-login-button.png"
+                fillMode: Image.PreserveAspectFit
+                smooth: true
             }
-        }
-
-        // Gothic login button
-        Rectangle {
-            id: loginBtn
-            width: parent.width
-            height: 48
-            radius: 6
-            color: loginMouse.containsMouse ? "#B5CAFF" : root.themeState.accentColor
-            border.width: 1.5
-            border.color: "#EBF0FF"
-            opacity: root.loggingIn ? 0.72 : (loginMouse.pressed ? 0.88 : 1.0)
 
             Text {
                 anchors.centerIn: parent
                 text: root.loggingIn ? "Abrindo..." : "Entrar"
-                color: root.themeState.accentTextColor
+                color: loginMouse.containsMouse ? "#FFFFFF" : root.themeState.textColor
                 font.family: root.gothicFont
-                font.pixelSize: 21
-                font.letterSpacing: 1.6
+                font.pixelSize: Math.max(17, Math.round(root.height * 0.042))
+                font.letterSpacing: 1.5
             }
 
             MouseArea {
@@ -567,8 +455,183 @@ Rectangle {
             text: root.statusMessage
             color: root.statusColor
             font.family: root.bodyFont
-            font.pixelSize: 14
+            font.pixelSize: Math.max(11, Math.round(root.height * 0.022))
             font.weight: Font.Medium
+        }
+    }
+
+    // =========================================================================
+    // RIGHT ARCH — TOP SLOT: SESSÃO (with stylized Gothic arrows)
+    // =========================================================================
+    Column {
+        x: root.width * 0.72
+        y: root.height * 0.525
+        width: root.width * 0.145
+        spacing: 4
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "SESSÃO"
+            color: root.themeState.accentColor
+            font.family: root.serifFont
+            font.pixelSize: Math.max(9, Math.round(root.height * 0.017))
+            font.letterSpacing: 1.1
+        }
+
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 4
+
+            // Stylized Gothic left arrow (session)
+            Item {
+                width: 18
+                height: 18
+                anchors.verticalCenter: parent.verticalCenter
+                enabled: root.sessionCount > 1
+                opacity: enabled ? (prevSesMouse.containsMouse ? 1.0 : 0.85) : 0.30
+
+                Canvas {
+                    anchors.fill: parent
+                    antialiasing: true
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.strokeStyle = "#9EB8FF"
+                        ctx.fillStyle = "rgba(158, 184, 255, 0.24)"
+                        ctx.lineWidth = 1.3
+                        ctx.beginPath()
+                        ctx.moveTo(13, 3)
+                        ctx.lineTo(4, 9)
+                        ctx.lineTo(13, 15)
+                        ctx.lineTo(9.5, 9)
+                        ctx.closePath()
+                        ctx.fill()
+                        ctx.stroke()
+                    }
+                }
+
+                MouseArea {
+                    id: prevSesMouse
+                    anchors.fill: parent
+                    enabled: parent.enabled
+                    hoverEnabled: true
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        root.sessionPrevRequested()
+                        root.focusPassword()
+                    }
+                }
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, root.width * 0.095)
+                text: root.selectedSessionName
+                color: root.themeState.textColor
+                font.family: root.bodyFont
+                font.pixelSize: Math.max(10, Math.round(root.height * 0.020))
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            // Stylized Gothic right arrow (session)
+            Item {
+                width: 18
+                height: 18
+                anchors.verticalCenter: parent.verticalCenter
+                enabled: root.sessionCount > 1
+                opacity: enabled ? (nextSesMouse.containsMouse ? 1.0 : 0.85) : 0.30
+
+                Canvas {
+                    anchors.fill: parent
+                    antialiasing: true
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.strokeStyle = "#9EB8FF"
+                        ctx.fillStyle = "rgba(158, 184, 255, 0.24)"
+                        ctx.lineWidth = 1.3
+                        ctx.beginPath()
+                        ctx.moveTo(5, 3)
+                        ctx.lineTo(14, 9)
+                        ctx.lineTo(5, 15)
+                        ctx.lineTo(8.5, 9)
+                        ctx.closePath()
+                        ctx.fill()
+                        ctx.stroke()
+                    }
+                }
+
+                MouseArea {
+                    id: nextSesMouse
+                    anchors.fill: parent
+                    enabled: parent.enabled
+                    hoverEnabled: true
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        root.sessionNextRequested()
+                        root.focusPassword()
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // RIGHT ARCH — MIDDLE SLOT: INTERNET
+    // =========================================================================
+    Column {
+        x: root.width * 0.72
+        y: root.height * 0.672
+        width: root.width * 0.145
+        spacing: 2
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "INTERNET"
+            color: root.themeState.accentColor
+            font.family: root.serifFont
+            font.pixelSize: Math.max(9, Math.round(root.height * 0.017))
+            font.letterSpacing: 1.1
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: root.internetText
+            color: root.internetConnected ? root.themeState.successColor : root.themeState.errorColor
+            font.family: root.bodyFont
+            font.pixelSize: Math.max(9, Math.round(root.height * 0.019))
+            elide: Text.ElideRight
+        }
+    }
+
+    // =========================================================================
+    // RIGHT ARCH — BOTTOM SLOT: CAPS LOCK
+    // =========================================================================
+    Column {
+        x: root.width * 0.72
+        y: root.height * 0.802
+        width: root.width * 0.145
+        spacing: 1
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "CAPS LOCK"
+            color: root.themeState.accentColor
+            font.family: root.serifFont
+            font.pixelSize: Math.max(8, Math.round(root.height * 0.016))
+            font.letterSpacing: 1.0
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.hasCapsLock ? "Ativado" : "Desativado"
+            color: root.hasCapsLock ? root.themeState.warningColor : root.themeState.subtextColor
+            font.family: root.bodyFont
+            font.pixelSize: Math.max(9, Math.round(root.height * 0.019))
+            font.weight: root.hasCapsLock ? Font.Bold : Font.Normal
         }
     }
 }

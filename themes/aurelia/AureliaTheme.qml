@@ -20,46 +20,161 @@ Item {
     signal powerOffRequested()
 
     FontLoader {
-        id: embeddedHandwritingFont
-        source: "../../assets/fonts/Seagram_tfb.ttf"
-    }
-    FontLoader {
         id: embeddedFantasyFont
         source: "../../assets/fonts/Cinzel.ttf"
     }
 
-    readonly property string handwritingFont: embeddedHandwritingFont.status === FontLoader.Ready
-        ? embeddedHandwritingFont.name
-        : "Liberation Serif"
+    SystemStatus {
+        id: sysStatus
+    }
+
     readonly property string fantasyFont: embeddedFantasyFont.status === FontLoader.Ready
         ? embeddedFantasyFont.name
         : "Liberation Serif"
     readonly property string uiFont: "Adwaita Sans"
 
     readonly property bool enableAnimations: ColorManager.boolConfig(root.cfg, "enableAnimations", true)
-    readonly property real overlayOpacity: ColorManager.realConfig(root.cfg, "overlayOpacity", 0.18)
+    readonly property real overlayOpacity: ColorManager.realConfig(root.cfg, "overlayOpacity", 0.14)
     readonly property bool use24hClock: ColorManager.boolConfig(root.cfg, "use24hClock", true)
-    readonly property bool showUserAvatar: ColorManager.boolConfig(root.cfg, "showUserAvatar", true)
-    readonly property bool ignoreDefaultFaceIcon: ColorManager.boolConfig(root.cfg, "ignoreDefaultFaceIcon", true)
-    readonly property bool showKeyboardLayout: ColorManager.boolConfig(root.cfg, "showKeyboardLayout", true)
     readonly property bool allowEmptyPassword: ColorManager.boolConfig(root.cfg, "allowEmptyPassword", false)
     readonly property bool clearPasswordOnError: ColorManager.boolConfig(root.cfg, "clearPasswordOnError", true)
-    readonly property int configuredCardWidth: ColorManager.intConfig(root.cfg, "cardWidth", 360)
-    readonly property int cardWidth: Math.max(280, Math.min(configuredCardWidth, root.width - 48))
+
+    // User state from SDDM userModel (always display login username, never full name)
+    property int selectedUserIndex: (typeof userModel !== "undefined" && userModel && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
+    property string selectedUser: (userRepeater.count > 0 && selectedUserIndex >= 0 && selectedUserIndex < userRepeater.count && userRepeater.itemAt(selectedUserIndex))
+        ? userRepeater.itemAt(selectedUserIndex).userName
+        : ((typeof userModel !== "undefined" && userModel && userModel.lastUser) ? userModel.lastUser : "")
+
+    property bool showPassword: false
+    property bool loggingIn: false
+    property bool hasError: false
+    property string statusMessage: ""
+    property color statusColor: "#FFB4AB"
+
+    property string weekdayText: ""
+    property string shortDateText: ""
+    property string timeText: ""
+
+    readonly property int frameSize: Math.max(440, Math.min(620, root.height - 28, root.width - 48))
+    readonly property bool hasCapsLock: typeof keyboard !== "undefined" && keyboard && keyboard.capsLock
+
+    readonly property string sessionProtocol: {
+        var s = (root.selectedSessionName || "").toLowerCase()
+        if (s.indexOf("wayland") !== -1 || s.indexOf("hypr") !== -1 || s.indexOf("sway") !== -1 || s.indexOf("river") !== -1 || s.indexOf("niri") !== -1 || s.indexOf("plasma") !== -1) {
+            return "Wayland"
+        }
+        if (s.indexOf("x11") !== -1 || s.indexOf("xorg") !== -1 || s.indexOf("i3") !== -1 || s.indexOf("bspwm") !== -1 || s.indexOf("dwm") !== -1 || s.indexOf("xfce") !== -1) {
+            return "X11"
+        }
+        return ""
+    }
+
+    function updateClock() {
+        var now = new Date()
+        var hours = now.getHours()
+        var minutes = now.getMinutes()
+        var minStr = (minutes < 10 ? "0" : "") + minutes
+
+        if (root.use24hClock) {
+            var hStr = (hours < 10 ? "0" : "") + hours
+            root.timeText = hStr + ":" + minStr
+        } else {
+            var suffix = hours >= 12 ? "PM" : "AM"
+            var h12 = hours % 12
+            if (h12 === 0) {
+                h12 = 12
+            }
+            root.timeText = h12 + ":" + minStr + " " + suffix
+        }
+
+        var dias = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"]
+        var meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+        root.weekdayText = dias[now.getDay()]
+        root.shortDateText = now.getDate() + " " + meses[now.getMonth()] + " • " + root.timeText
+    }
 
     function focusPassword() {
-        loginCard.focusPassword()
+        passwordInput.forceActiveFocus()
+    }
+
+    function prevUser() {
+        if (userRepeater.count <= 1) {
+            return
+        }
+        root.selectedUserIndex = (root.selectedUserIndex - 1 + userRepeater.count) % userRepeater.count
+        root.clearStatus()
+    }
+
+    function nextUser() {
+        if (userRepeater.count <= 1) {
+            return
+        }
+        root.selectedUserIndex = (root.selectedUserIndex + 1) % userRepeater.count
+        root.clearStatus()
+    }
+
+    function clearStatus() {
+        root.hasError = false
+        root.statusMessage = ""
     }
 
     function handleLoginFailed(msg) {
-        loginCard.handleLoginFailed(msg)
+        root.loggingIn = false
+        root.hasError = true
+        root.statusColor = root.themeState ? root.themeState.errorColor : "#FFB4AB"
+        root.statusMessage = msg || "Senha incorreta. Tente novamente."
+        if (root.clearPasswordOnError) {
+            passwordInput.text = ""
+        }
+        passwordInput.forceActiveFocus()
     }
 
     function handleLoginSucceeded() {
-        loginCard.handleLoginSucceeded()
+        root.loggingIn = false
+        root.hasError = false
+        root.statusColor = root.themeState ? root.themeState.successColor : "#BACD9F"
+        root.statusMessage = "Sessão iniciada."
     }
 
-    // Permanent Aurelia wallpaper (cannot be overridden via theme.conf)
+    function submitLogin() {
+        var user = root.selectedUser
+        var pass = passwordInput.text
+        if (user === "") {
+            root.hasError = true
+            root.statusColor = root.themeState ? root.themeState.errorColor : "#FFB4AB"
+            root.statusMessage = "Nenhum usuário selecionado."
+            return
+        }
+        if (!root.allowEmptyPassword && pass.length === 0) {
+            root.hasError = true
+            root.statusColor = root.themeState ? root.themeState.warningColor : "#F6C86E"
+            root.statusMessage = "Digite sua senha para continuar."
+            passwordInput.forceActiveFocus()
+            return
+        }
+        root.clearStatus()
+        root.loggingIn = true
+        root.loginSubmitted(user, pass)
+    }
+
+    Component.onCompleted: updateClock()
+
+    Timer {
+        interval: 1000
+        running: root.visible
+        repeat: true
+        onTriggered: root.updateClock()
+    }
+
+    Repeater {
+        id: userRepeater
+        model: typeof userModel !== "undefined" ? userModel : null
+        delegate: Item {
+            property string userName: name || ""
+        }
+    }
+
+    // Permanent Aurelia woodland wallpaper
     Image {
         anchors.fill: parent
         source: "../../assets/wallpapers/wallhaven-ey5pro_1920x1080.png"
@@ -69,226 +184,746 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.themeState.bgColor
+        color: "#141009"
         opacity: root.overlayOpacity
     }
 
     // All-yellow fireflies fading in and out smoothly across the forest
     FirefliesLayer {
         anchors.fill: parent
-        fireflyColor: root.themeState.fireflyColor
+        fireflyColor: root.themeState ? root.themeState.fireflyColor : "#FFD859"
         animationsEnabled: root.enableAnimations
     }
 
-    // Top-right gilded keyboard layout pill
+    // =========================================================================
+    // LEFT THEMED INFO BOX (ornaments ONLY on the info box, NOT full screen)
+    // =========================================================================
     Rectangle {
-        visible: root.showKeyboardLayout && typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.layouts.length > 0
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.margins: 22
-        height: 36
-        width: layoutRow.implicitWidth + 26
-        radius: 12
-        color: layoutMouse.containsMouse
-            ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.94)
-            : ColorManager.withAlpha(root.themeState.surfaceColor, 0.88)
-        border.width: 1.5
-        border.color: layoutMouse.containsMouse ? root.themeState.accentColor : root.themeState.borderColor
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 3
-            radius: 9
-            color: "transparent"
-            border.width: 1
-            border.color: ColorManager.withAlpha(root.themeState.accentColor, layoutMouse.containsMouse ? 0.50 : 0.22)
-        }
-
-        Row {
-            id: layoutRow
-            anchors.centerIn: parent
-            spacing: 7
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "✦"
-                color: root.themeState.accentColor
-                font.pixelSize: 10
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: (typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.currentLayout >= 0 && keyboard.currentLayout < keyboard.layouts.length)
-                    ? ("Teclado: " + keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase())
-                    : "Teclado"
-                color: root.themeState.textColor
-                font.family: root.fantasyFont
-                font.pixelSize: 12
-                font.weight: Font.Medium
-            }
-        }
-
-        MouseArea {
-            id: layoutMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.layouts.length > 1) {
-                    keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length
-                }
-                loginCard.focusPassword()
-            }
-        }
-    }
-
-    // Loose handwritten notepad anchored top-left (leaves center wallpaper open)
-    ParchmentNote {
-        id: parchmentNote
-        x: root.wideLayout ? 36 : Math.round((root.width - width) / 2)
-        y: root.wideLayout ? 34 : Math.max(20, Math.round(root.height * 0.05))
-        scale: root.wideLayout ? 0.92 : 0.84
-        transformOrigin: Item.TopLeft
-        themeState: root.themeState
-        handwritingFont: root.handwritingFont
-        fantasyFont: root.fantasyFont
-        noteTitle: "Diário do Bosque"
-        noteSubtitle: "Que a luz guie seus passos"
-        noteRotation: -2.4
-        use24h: root.use24hClock
-        hostName: typeof sddm !== "undefined" && sddm ? sddm.hostName : ""
-    }
-
-    // Login card anchored right-side vertically centered (leaves center wallpaper open)
-    LoginCard {
-        id: loginCard
-        x: root.wideLayout ? (root.width - width - 42) : Math.round((root.width - width) / 2)
-        y: root.wideLayout ? Math.round((root.height - height) / 2) : Math.min(root.height - height - 72, parchmentNote.y + parchmentNote.height * 0.84 + 16)
-        themeState: root.themeState
-        fantasyFont: root.fantasyFont
-        uiFont: root.uiFont
-        cardWidth: root.cardWidth
-        cardRadius: 16
-        surfaceOpacity: 0.90
-        showUserAvatar: root.showUserAvatar
-        ignoreDefaultFaceIcon: root.ignoreDefaultFaceIcon
-        showOrnaments: true
-        allowEmptyPassword: root.allowEmptyPassword
-        clearPasswordOnError: root.clearPasswordOnError
-
-        onLoginSubmitted: function(username, password) {
-            root.loginSubmitted(username, password)
-        }
-    }
-
-    // Bottom-left gilded session selector
-    Rectangle {
-        visible: root.sessionCount > 0
-        anchors.bottom: parent.bottom
+        visible: root.wideLayout
         anchors.left: parent.left
-        anchors.margins: 22
-        height: 38
-        width: sessionRow.implicitWidth + 24
+        anchors.leftMargin: 32
+        anchors.verticalCenter: parent.verticalCenter
+        width: 248
+        height: 236
         radius: 12
-        color: ColorManager.withAlpha(root.themeState.surfaceColor, 0.88)
+        color: "#CC1D150D"
         border.width: 1.5
-        border.color: root.themeState.borderColor
+        border.color: "#99C99D4E"
 
-        Rectangle {
+        // User's botanical corner ornaments framing ONLY this info box
+        Image {
             anchors.fill: parent
-            anchors.margins: 3
-            radius: 9
-            color: "transparent"
-            border.width: 1
-            border.color: ColorManager.withAlpha(root.themeState.accentColor, 0.22)
+            anchors.margins: 4
+            source: "../../assets/imagens_png/aurelia-information-ornaments.png"
+            fillMode: Image.Stretch
+            opacity: 0.90
+            smooth: true
         }
 
-        Row {
-            id: sessionRow
-            anchors.centerIn: parent
-            spacing: 8
+        Column {
+            anchors.fill: parent
+            anchors.margins: 28
+            spacing: 14
 
-            Rectangle {
-                visible: root.sessionCount > 1
-                width: 24
-                height: 24
-                radius: 7
-                anchors.verticalCenter: parent.verticalCenter
-                color: prevSesMouse.containsMouse ? root.themeState.surfaceAltColor : "transparent"
-                border.width: 1
-                border.color: prevSesMouse.containsMouse ? root.themeState.accentColor : "transparent"
+            // Session selector (switch xfce, gnome, bspwm, etc.)
+            Column {
+                width: parent.width
+                spacing: 5
 
                 Text {
-                    anchors.centerIn: parent
-                    text: "‹"
-                    color: prevSesMouse.containsMouse ? root.themeState.accentColor : root.themeState.textColor
-                    font.family: root.uiFont
-                    font.pixelSize: 15
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "SESSÃO"
+                    color: "#F6C86E"
+                    font.family: root.fantasyFont
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                    font.letterSpacing: 1.6
                 }
 
-                MouseArea {
-                    id: prevSesMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.sessionPrevRequested()
-                        loginCard.focusPassword()
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 8
+
+                    // Stylized golden arrow (previous session)
+                    Item {
+                        width: 22
+                        height: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        enabled: root.sessionCount > 1
+                        opacity: enabled ? (prevSesMouse.containsMouse ? 1.0 : 0.85) : 0.30
+
+                        Canvas {
+                            anchors.fill: parent
+                            antialiasing: true
+                            onPaint: {
+                                var ctx = getContext("2d")
+                                ctx.clearRect(0, 0, width, height)
+                                ctx.strokeStyle = "#F6C86E"
+                                ctx.fillStyle = "rgba(246, 200, 110, 0.25)"
+                                ctx.lineWidth = 1.5
+                                ctx.beginPath()
+                                ctx.moveTo(15, 4)
+                                ctx.lineTo(6, 11)
+                                ctx.lineTo(15, 18)
+                                ctx.lineTo(12, 11)
+                                ctx.closePath()
+                                ctx.fill()
+                                ctx.stroke()
+                            }
+                        }
+
+                        MouseArea {
+                            id: prevSesMouse
+                            anchors.fill: parent
+                            enabled: parent.enabled
+                            hoverEnabled: true
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                root.sessionPrevRequested()
+                                root.focusPassword()
+                            }
+                        }
                     }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, 126)
+                        text: root.selectedSessionName
+                        color: "#FFF1CF"
+                        font.family: root.uiFont
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+
+                    // Stylized golden arrow (next session)
+                    Item {
+                        width: 22
+                        height: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        enabled: root.sessionCount > 1
+                        opacity: enabled ? (nextSesMouse.containsMouse ? 1.0 : 0.85) : 0.30
+
+                        Canvas {
+                            anchors.fill: parent
+                            antialiasing: true
+                            onPaint: {
+                                var ctx = getContext("2d")
+                                ctx.clearRect(0, 0, width, height)
+                                ctx.strokeStyle = "#F6C86E"
+                                ctx.fillStyle = "rgba(246, 200, 110, 0.25)"
+                                ctx.lineWidth = 1.5
+                                ctx.beginPath()
+                                ctx.moveTo(7, 4)
+                                ctx.lineTo(16, 11)
+                                ctx.lineTo(7, 18)
+                                ctx.lineTo(10, 11)
+                                ctx.closePath()
+                                ctx.fill()
+                                ctx.stroke()
+                            }
+                        }
+
+                        MouseArea {
+                            id: nextSesMouse
+                            anchors.fill: parent
+                            enabled: parent.enabled
+                            hoverEnabled: true
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                root.sessionNextRequested()
+                                root.focusPassword()
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    visible: root.sessionProtocol !== ""
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.sessionProtocol
+                    color: "#CBB894"
+                    font.family: root.uiFont
+                    font.pixelSize: 11
                 }
             }
 
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Sessão: " + root.selectedSessionName
-                color: root.themeState.textColor
-                font.family: root.fantasyFont
-                font.pixelSize: 12
-                font.weight: Font.Medium
+            Rectangle {
+                width: parent.width * 0.72
+                height: 1
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: "#55E8B657"
             }
 
-            Rectangle {
-                visible: root.sessionCount > 1
-                width: 24
-                height: 24
-                radius: 7
-                anchors.verticalCenter: parent.verticalCenter
-                color: nextSesMouse.containsMouse ? root.themeState.surfaceAltColor : "transparent"
-                border.width: 1
-                border.color: nextSesMouse.containsMouse ? root.themeState.accentColor : "transparent"
+            // Caps Lock status (kept as requested)
+            Column {
+                width: parent.width
+                spacing: 4
 
                 Text {
-                    anchors.centerIn: parent
-                    text: "›"
-                    color: nextSesMouse.containsMouse ? root.themeState.accentColor : root.themeState.textColor
-                    font.family: root.uiFont
-                    font.pixelSize: 15
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "CAPS LOCK"
+                    color: "#F6C86E"
+                    font.family: root.fantasyFont
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                    font.letterSpacing: 1.6
                 }
 
-                MouseArea {
-                    id: nextSesMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.sessionNextRequested()
-                        loginCard.focusPassword()
-                    }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.hasCapsLock ? "Ativado" : "Desativado"
+                    color: root.hasCapsLock ? "#FFE082" : "#D8C6A2"
+                    font.family: root.uiFont
+                    font.pixelSize: 13
+                    font.weight: root.hasCapsLock ? Font.Bold : Font.Normal
                 }
             }
         }
     }
 
-    // Bottom-right gilded power controls
-    PowerBar {
-        anchors.bottom: parent.bottom
-        anchors.right: parent.right
-        anchors.margins: 22
-        themeState: root.themeState
-        uiFont: root.fantasyFont
+    // =========================================================================
+    // CENTER PAINTED LOGIN SHRINE (ALL controls fit comfortably INSIDE frame)
+    // =========================================================================
+    Item {
+        id: loginFrame
+        anchors.centerIn: parent
+        width: root.frameSize
+        height: root.frameSize
 
-        onSuspendClicked: root.suspendRequested()
-        onRebootClicked: root.rebootRequested()
-        onPowerOffClicked: root.powerOffRequested()
+        Image {
+            anchors.fill: parent
+            source: "../../assets/imagens_png/aurelia-login-frame.png"
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+        }
+
+        // Strict interior safe area: x 20%..80%, y 31%..85%
+        Item {
+            id: safeArea
+            x: parent.width * 0.20
+            y: parent.height * 0.31
+            width: parent.width * 0.60
+            height: parent.height * 0.54
+
+            Column {
+                anchors.centerIn: parent
+                width: parent.width
+                spacing: Math.max(5, Math.round(safeArea.height * 0.028))
+
+                // Greeting
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Bem-vindo de volta"
+                    color: "#EBDCB8"
+                    font.family: root.fantasyFont
+                    font.pixelSize: Math.max(12, Math.round(safeArea.height * 0.044))
+                    font.letterSpacing: 0.7
+                    opacity: 0.94
+                }
+
+                // Login username + stylized golden user-switch arrows + username ornaments
+                Item {
+                    width: parent.width
+                    height: Math.max(38, Math.round(safeArea.height * 0.15))
+
+                    Image {
+                        anchors.centerIn: parent
+                        width: parent.width * 1.02
+                        height: width * 0.24
+                        source: "../../assets/imagens_png/aurelia-username-ornaments.png"
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        opacity: 0.92
+                    }
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 10
+
+                        // Stylized golden left arrow (switch user)
+                        Item {
+                            width: 24
+                            height: 24
+                            anchors.verticalCenter: parent.verticalCenter
+                            enabled: userRepeater.count > 1
+                            opacity: enabled ? (prevUMouse.containsMouse ? 1.0 : 0.88) : 0.32
+
+                            Canvas {
+                                anchors.fill: parent
+                                antialiasing: true
+                                onPaint: {
+                                    var ctx = getContext("2d")
+                                    ctx.clearRect(0, 0, width, height)
+                                    ctx.strokeStyle = "#FFE08F"
+                                    ctx.fillStyle = "rgba(246, 200, 110, 0.32)"
+                                    ctx.lineWidth = 1.6
+                                    ctx.beginPath()
+                                    ctx.moveTo(16, 4)
+                                    ctx.lineTo(6, 12)
+                                    ctx.lineTo(16, 20)
+                                    ctx.lineTo(12.5, 12)
+                                    ctx.closePath()
+                                    ctx.fill()
+                                    ctx.stroke()
+                                }
+                            }
+
+                            MouseArea {
+                                id: prevUMouse
+                                anchors.fill: parent
+                                enabled: parent.enabled
+                                hoverEnabled: true
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: {
+                                    root.prevUser()
+                                    root.focusPassword()
+                                }
+                            }
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: root.selectedUser || "viajante"
+                            color: "#FFF2D2"
+                            font.family: root.fantasyFont
+                            font.pixelSize: Math.max(18, Math.round(safeArea.height * 0.088))
+                            font.weight: Font.Bold
+                            font.letterSpacing: 0.6
+                        }
+
+                        // Stylized golden right arrow (switch user)
+                        Item {
+                            width: 24
+                            height: 24
+                            anchors.verticalCenter: parent.verticalCenter
+                            enabled: userRepeater.count > 1
+                            opacity: enabled ? (nextUMouse.containsMouse ? 1.0 : 0.88) : 0.32
+
+                            Canvas {
+                                anchors.fill: parent
+                                antialiasing: true
+                                onPaint: {
+                                    var ctx = getContext("2d")
+                                    ctx.clearRect(0, 0, width, height)
+                                    ctx.strokeStyle = "#FFE08F"
+                                    ctx.fillStyle = "rgba(246, 200, 110, 0.32)"
+                                    ctx.lineWidth = 1.6
+                                    ctx.beginPath()
+                                    ctx.moveTo(8, 4)
+                                    ctx.lineTo(18, 12)
+                                    ctx.lineTo(8, 20)
+                                    ctx.lineTo(11.5, 12)
+                                    ctx.closePath()
+                                    ctx.fill()
+                                    ctx.stroke()
+                                }
+                            }
+
+                            MouseArea {
+                                id: nextUMouse
+                                anchors.fill: parent
+                                enabled: parent.enabled
+                                hoverEnabled: true
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: {
+                                    root.nextUser()
+                                    root.focusPassword()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Password field using aurelia-password-input.png (KEEPS "✦" mask!)
+                Item {
+                    width: parent.width * 0.96
+                    height: Math.min(Math.round(safeArea.height * 0.27), Math.round(width / 3.0))
+                    anchors.horizontalCenter: parent.horizontalCenter
+
+                    Image {
+                        anchors.fill: parent
+                        source: "../../assets/imagens_png/aurelia-password-input.png"
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                    }
+
+                    // Pulled inward so placeholder & typed symbols stay clear of the carved bark border
+                    Item {
+                        x: parent.width * 0.20
+                        y: parent.height * 0.28
+                        width: parent.width * 0.60
+                        height: parent.height * 0.44
+
+                        TextInput {
+                            id: passwordInput
+                            anchors.left: parent.left
+                            anchors.right: eyeBtn.left
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 6
+
+                            color: "#FFF1CF"
+                            selectionColor: "#E8B657"
+                            selectedTextColor: "#26190C"
+                            font.family: root.uiFont
+                            font.pixelSize: 15
+                            echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
+                            // Preserved original Aurelia password mask symbol!
+                            passwordCharacter: "✦"
+                            verticalAlignment: TextInput.AlignVCenter
+                            clip: true
+                            enabled: !root.loggingIn
+
+                            onTextChanged: {
+                                if (root.hasError && text.length > 0) {
+                                    root.clearStatus()
+                                }
+                            }
+
+                            Keys.onReturnPressed: root.submitLogin()
+                            Keys.onEnterPressed: root.submitLogin()
+
+                            Text {
+                                anchors.fill: parent
+                                verticalAlignment: Text.AlignVCenter
+                                text: "Senha..."
+                                color: "#90D8C6A2"
+                                font.family: root.uiFont
+                                font.pixelSize: 13
+                                font.italic: true
+                                visible: passwordInput.text.length === 0
+                            }
+                        }
+
+                        Item {
+                            id: eyeBtn
+                            width: 26
+                            height: 26
+                            anchors.right: parent.right
+                            anchors.rightMargin: 2
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Canvas {
+                                anchors.centerIn: parent
+                                width: 19
+                                height: 13
+                                antialiasing: true
+                                property bool shown: root.showPassword
+                                property bool hovered: eyeMouse.containsMouse
+                                onShownChanged: requestPaint()
+                                onHoveredChanged: requestPaint()
+
+                                onPaint: {
+                                    var ctx = getContext("2d")
+                                    ctx.clearRect(0, 0, width, height)
+                                    ctx.strokeStyle = (shown || hovered) ? "#F6C86E" : "#CBB894"
+                                    ctx.fillStyle = (shown || hovered) ? "#F6C86E" : "#CBB894"
+                                    ctx.lineWidth = 1.4
+                                    ctx.lineCap = "round"
+                                    ctx.beginPath()
+                                    ctx.moveTo(2, 6.5)
+                                    ctx.quadraticCurveTo(9.5, 0, 17, 6.5)
+                                    ctx.quadraticCurveTo(9.5, 13, 2, 6.5)
+                                    ctx.stroke()
+                                    ctx.beginPath()
+                                    ctx.arc(9.5, 6.5, 2.2, 0, Math.PI * 2)
+                                    ctx.fill()
+                                    if (shown) {
+                                        ctx.beginPath()
+                                        ctx.moveTo(3, 11)
+                                        ctx.lineTo(16, 2)
+                                        ctx.stroke()
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                id: eyeMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    root.showPassword = !root.showPassword
+                                    passwordInput.forceActiveFocus()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Login button using aurelia-login-button.png
+                Item {
+                    width: parent.width * 0.88
+                    height: Math.round(safeArea.height * 0.21)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    opacity: root.loggingIn ? 0.72 : (loginMouse.pressed ? 0.86 : 1.0)
+                    scale: loginMouse.containsMouse && !loginMouse.pressed ? 1.02 : 1.0
+
+                    Image {
+                        anchors.fill: parent
+                        source: "../../assets/imagens_png/aurelia-login-button.png"
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -2
+                        text: root.loggingIn ? "Entrando..." : "Entrar  →"
+                        color: "#FFF8E6"
+                        font.family: root.fantasyFont
+                        font.pixelSize: Math.max(13, Math.round(safeArea.height * 0.052))
+                        font.weight: Font.Bold
+                        font.letterSpacing: 1.2
+                    }
+
+                    MouseArea {
+                        id: loginMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        enabled: !root.loggingIn
+                        onClicked: root.submitLogin()
+                    }
+                }
+
+                // Prominent highlighted power buttons fitted INSIDE the wooden frame
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 8
+
+                    Repeater {
+                        model: [
+                            { key: "power",   label: "Desligar",  can: (typeof sddm !== "undefined" && sddm ? sddm.canPowerOff : true), accent: "#FF9F96", border: "#B9675E" },
+                            { key: "reboot",  label: "Reiniciar", can: (typeof sddm !== "undefined" && sddm ? sddm.canReboot : true),   accent: "#FFD476", border: "#C49742" },
+                            { key: "suspend", label: "Suspender", can: (typeof sddm !== "undefined" && sddm ? sddm.canSuspend : true),  accent: "#C8E08C", border: "#7F9B4E" }
+                        ]
+                        delegate: Rectangle {
+                            id: pBtn
+                            property var info: modelData
+                            enabled: info.can
+                            opacity: enabled ? (pMouse.pressed ? 0.80 : 1.0) : 0.42
+                            height: Math.max(28, Math.round(safeArea.height * 0.10))
+                            width: Math.min(104, Math.floor((safeArea.width - 20) / 3))
+                            radius: 8
+                            color: pMouse.containsMouse ? "#E8342616" : "#D421170E"
+                            border.width: 1.5
+                            border.color: pMouse.containsMouse ? info.accent : info.border
+
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 4
+
+                                Canvas {
+                                    width: 12
+                                    height: 12
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    property color col: pBtn.info.accent
+                                    onColChanged: requestPaint()
+                                    onPaint: {
+                                        var ctx = getContext("2d")
+                                        ctx.clearRect(0, 0, width, height)
+                                        ctx.strokeStyle = col
+                                        ctx.fillStyle = col
+                                        ctx.lineWidth = 1.5
+                                        ctx.lineCap = "round"
+                                        if (pBtn.info.key === "power") {
+                                            ctx.beginPath(); ctx.arc(6, 6.5, 4, -Math.PI * 0.32, Math.PI * 1.32); ctx.stroke()
+                                            ctx.beginPath(); ctx.moveTo(6, 1.5); ctx.lineTo(6, 5.5); ctx.stroke()
+                                        } else if (pBtn.info.key === "reboot") {
+                                            ctx.beginPath(); ctx.arc(6, 6, 4, 0.3, Math.PI * 1.75); ctx.stroke()
+                                            ctx.beginPath(); ctx.moveTo(9.8, 2); ctx.lineTo(10.3, 5); ctx.lineTo(7.3, 4.6); ctx.stroke()
+                                        } else {
+                                            ctx.beginPath(); ctx.arc(6, 6, 4.1, 0.4, Math.PI * 1.65); ctx.stroke()
+                                            ctx.beginPath(); ctx.arc(8.5, 3.8, 0.9, 0, Math.PI * 2); ctx.fill()
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: pBtn.info.label
+                                    color: pMouse.containsMouse ? pBtn.info.accent : "#FFF1CF"
+                                    font.family: root.uiFont
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                }
+                            }
+
+                            MouseArea {
+                                id: pMouse
+                                anchors.fill: parent
+                                enabled: pBtn.enabled
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (pBtn.info.key === "power") root.powerOffRequested()
+                                    else if (pBtn.info.key === "reboot") root.rebootRequested()
+                                    else root.suspendRequested()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    visible: root.statusMessage !== ""
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: root.statusMessage
+                    color: root.statusColor
+                    font.family: root.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // RIGHT THEMED INFO BOX (ornaments ONLY on the info box, NOT full screen)
+    // =========================================================================
+    Rectangle {
+        visible: root.wideLayout
+        anchors.right: parent.right
+        anchors.rightMargin: 32
+        anchors.verticalCenter: parent.verticalCenter
+        width: 248
+        height: 264
+        radius: 12
+        color: "#CC1D150D"
+        border.width: 1.5
+        border.color: "#99C99D4E"
+
+        // User's botanical corner ornaments framing ONLY this info box
+        Image {
+            anchors.fill: parent
+            anchors.margins: 4
+            source: "../../assets/imagens_png/aurelia-information-ornaments.png"
+            fillMode: Image.Stretch
+            opacity: 0.90
+            smooth: true
+        }
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 26
+            spacing: 12
+
+            // Live clock & date
+            Column {
+                width: parent.width
+                spacing: 2
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "DATA & HORA"
+                    color: "#F6C86E"
+                    font.family: root.fantasyFont
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                    font.letterSpacing: 1.5
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.weekdayText
+                    color: "#F2E6CC"
+                    font.family: root.uiFont
+                    font.pixelSize: 12
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.shortDateText
+                    color: "#FFE099"
+                    font.family: root.uiFont
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                }
+            }
+
+            Rectangle {
+                width: parent.width * 0.72
+                height: 1
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: "#55E8B657"
+            }
+
+            // Internet connection
+            Column {
+                width: parent.width
+                spacing: 2
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "INTERNET"
+                    color: "#F6C86E"
+                    font.family: root.fantasyFont
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                    font.letterSpacing: 1.5
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: sysStatus.internetText
+                    color: sysStatus.internetConnected ? "#C8E08C" : "#FFB4AB"
+                    font.family: root.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                }
+            }
+
+            Rectangle {
+                width: parent.width * 0.72
+                height: 1
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: "#55E8B657"
+            }
+
+            // Battery / power
+            Column {
+                width: parent.width
+                spacing: 2
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "BATERIA"
+                    color: "#F6C86E"
+                    font.family: root.fantasyFont
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                    font.letterSpacing: 1.5
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: sysStatus.batteryText
+                    color: sysStatus.hasBattery && sysStatus.batteryPercent <= 20 && !sysStatus.batteryCharging
+                        ? "#FFB4AB"
+                        : "#F2E6CC"
+                    font.family: root.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                }
+            }
+        }
+    }
+
+    // Compact clock fallback on narrow screens
+    Text {
+        visible: !root.wideLayout
+        anchors.top: parent.top
+        anchors.topMargin: 18
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: root.shortDateText
+        color: "#FFE099"
+        font.family: root.fantasyFont
+        font.pixelSize: 15
     }
 }

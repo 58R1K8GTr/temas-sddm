@@ -294,8 +294,8 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: root.selectedRealName !== ""
-                                ? root.selectedRealName.charAt(0).toUpperCase()
+                            text: root.selectedUser !== ""
+                                ? root.selectedUser.charAt(0).toUpperCase()
                                 : "V"
                             color: root.themeState.accentTextColor
                             font.family: root.monoFont
@@ -319,86 +319,83 @@ Item {
                         font.letterSpacing: 1.4
                     }
 
-                    Text {
-                        width: parent.width
-                        text: root.selectedRealName || "Viajante"
-                        color: root.themeState.textColor
-                        font.family: root.monoFont
-                        font.pixelSize: 18
-                        font.bold: true
-                        elide: Text.ElideRight
-                    }
-
                     Row {
+                        width: parent.width
                         spacing: 8
 
-                        Text {
-                            visible: root.selectedUser !== ""
+                        // Stylized retro arrow button (previous user)
+                        Rectangle {
+                            width: 24
+                            height: 24
+                            radius: 5
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "@" + root.selectedUser
-                            color: root.themeState.accentColor
-                            font.family: root.monoFont
-                            font.pixelSize: 11
-                        }
+                            enabled: userRepeater.count > 1
+                            opacity: enabled ? 1.0 : 0.35
+                            color: prevUMouse.containsMouse && enabled ? root.themeState.accentColor : root.themeState.surfaceAltColor
+                            border.width: 2
+                            border.color: "#182018"
 
-                        // D-pad style user switcher when multiple users exist
-                        Row {
-                            visible: userRepeater.count > 1
-                            spacing: 4
-
-                            Rectangle {
-                                width: 22
-                                height: 22
-                                radius: 5
-                                color: prevUMouse.containsMouse ? root.themeState.accentColor : root.themeState.surfaceAltColor
-                                border.width: 2
-                                border.color: "#182018"
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "◀"
-                                    color: prevUMouse.containsMouse ? root.themeState.accentTextColor : root.themeState.textColor
-                                    font.family: root.monoFont
-                                    font.pixelSize: 10
-                                }
-
-                                MouseArea {
-                                    id: prevUMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        root.prevUser()
-                                        root.focusPassword()
-                                    }
-                                }
+                            Text {
+                                anchors.centerIn: parent
+                                text: "◀"
+                                color: prevUMouse.containsMouse && parent.enabled ? root.themeState.accentTextColor : root.themeState.textColor
+                                font.family: root.monoFont
+                                font.pixelSize: 10
                             }
 
-                            Rectangle {
-                                width: 22
-                                height: 22
-                                radius: 5
-                                color: nextUMouse.containsMouse ? root.themeState.accentColor : root.themeState.surfaceAltColor
-                                border.width: 2
-                                border.color: "#182018"
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "▶"
-                                    color: nextUMouse.containsMouse ? root.themeState.accentTextColor : root.themeState.textColor
-                                    font.family: root.monoFont
-                                    font.pixelSize: 10
+                            MouseArea {
+                                id: prevUMouse
+                                anchors.fill: parent
+                                enabled: parent.enabled
+                                hoverEnabled: true
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: {
+                                    root.prevUser()
+                                    root.focusPassword()
                                 }
+                            }
+                        }
 
-                                MouseArea {
-                                    id: nextUMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        root.nextUser()
-                                        root.focusPassword()
-                                    }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 64
+                            text: root.selectedUser || "viajante"
+                            color: root.themeState.textColor
+                            font.family: root.monoFont
+                            font.pixelSize: 17
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+
+                        // Stylized retro arrow button (next user)
+                        Rectangle {
+                            width: 24
+                            height: 24
+                            radius: 5
+                            anchors.verticalCenter: parent.verticalCenter
+                            enabled: userRepeater.count > 1
+                            opacity: enabled ? 1.0 : 0.35
+                            color: nextUMouse.containsMouse && enabled ? root.themeState.accentColor : root.themeState.surfaceAltColor
+                            border.width: 2
+                            border.color: "#182018"
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "▶"
+                                color: nextUMouse.containsMouse && parent.enabled ? root.themeState.accentTextColor : root.themeState.textColor
+                                font.family: root.monoFont
+                                font.pixelSize: 10
+                            }
+
+                            MouseArea {
+                                id: nextUMouse
+                                anchors.fill: parent
+                                enabled: parent.enabled
+                                hoverEnabled: true
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: {
+                                    root.nextUser()
+                                    root.focusPassword()
                                 }
                             }
                         }
