@@ -23,29 +23,27 @@ Item {
     readonly property string uiFont: "Adwaita Sans"
 
     readonly property bool enableAnimations: ColorManager.boolConfig(root.cfg, "enableAnimations", true)
-    readonly property real overlayOpacity: ColorManager.realConfig(root.cfg, "overlayOpacity", 0.18)
+    readonly property real overlayOpacity: ColorManager.realConfig(root.cfg, "overlayOpacity", 0.14)
     readonly property bool use24hClock: ColorManager.boolConfig(root.cfg, "use24hClock", true)
     readonly property bool showUserAvatar: ColorManager.boolConfig(root.cfg, "showUserAvatar", true)
     readonly property bool ignoreDefaultFaceIcon: ColorManager.boolConfig(root.cfg, "ignoreDefaultFaceIcon", true)
     readonly property bool showKeyboardLayout: ColorManager.boolConfig(root.cfg, "showKeyboardLayout", true)
     readonly property bool allowEmptyPassword: ColorManager.boolConfig(root.cfg, "allowEmptyPassword", false)
     readonly property bool clearPasswordOnError: ColorManager.boolConfig(root.cfg, "clearPasswordOnError", true)
-    readonly property int configuredCardWidth: ColorManager.intConfig(root.cfg, "cardWidth", 360)
-    readonly property int cardWidth: Math.max(300, Math.min(configuredCardWidth, root.width - 48))
 
     function focusPassword() {
-        loginConsole.focusPassword()
+        leftPanel.focusPassword()
     }
 
     function handleLoginFailed(msg) {
-        loginConsole.handleLoginFailed(msg)
+        leftPanel.handleLoginFailed(msg)
     }
 
     function handleLoginSucceeded() {
-        loginConsole.handleLoginSucceeded()
+        leftPanel.handleLoginSucceeded()
     }
 
-    // Permanent Viridia wallpaper (cannot be overridden via theme.conf)
+    // Permanent Viridia wallpaper (center Game Boy & stream remain open!)
     Image {
         anchors.fill: parent
         source: "../../assets/wallpapers/wallhaven-jexerw_1920x1080.png"
@@ -66,129 +64,70 @@ Item {
         animationsEnabled: root.enableAnimations
     }
 
-    // Periodic wind gusts, wind-reactive falling leaves, and swaying ferns/plants
-    ViridiaAtmosphere {
-        anchors.fill: parent
-        animationsEnabled: root.enableAnimations
-    }
-
-    // Top-right keyboard layout pill in bold-inked tactile cartridge style
-    Item {
-        visible: root.showKeyboardLayout && typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.layouts.length > 0
+    // Left illustrated frame: login leaf chamber + power buttons + system status leaf bars
+    ViridiaLeftPanel {
+        id: leftPanel
         anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.margins: 22
-        width: layoutLabel.implicitWidth + 30
-        height: 36
-
-        Rectangle {
-            x: 3
-            y: 4
-            width: parent.width
-            height: 32
-            radius: 8
-            color: "#AA090F0A"
-        }
-
-        Rectangle {
-            x: 0
-            y: layoutMouse.pressed ? 2 : 0
-            width: parent.width
-            height: 32
-            radius: 8
-            color: layoutMouse.containsMouse
-                ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.96)
-                : ColorManager.withAlpha(root.themeState.surfaceColor, 0.92)
-            border.width: 2.5
-            border.color: layoutMouse.containsMouse ? root.themeState.accentColor : "#182018"
-
-            Text {
-                id: layoutLabel
-                anchors.centerIn: parent
-                text: (typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.currentLayout >= 0 && keyboard.currentLayout < keyboard.layouts.length)
-                    ? ("KEY // " + keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase())
-                    : "KEY"
-                color: layoutMouse.containsMouse ? root.themeState.accentColor : root.themeState.textColor
-                font.family: root.monoFont
-                font.pixelSize: 11
-                font.bold: true
-            }
-
-            MouseArea {
-                id: layoutMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (typeof keyboard !== "undefined" && keyboard && keyboard.layouts && keyboard.layouts.length > 1) {
-                        keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length
-                    }
-                    loginConsole.focusPassword()
-                }
-            }
-        }
-    }
-
-    // Retro SPIRITS LCD clock anchored top-left (leaves center Game Boy & stream open)
-    ViridiaClockWidget {
-        id: clockWidget
-        x: root.wideLayout ? 34 : Math.round((root.width - width) / 2)
-        y: root.wideLayout ? 28 : Math.max(20, Math.round(root.height * 0.05))
-        themeState: root.themeState
-        monoFont: root.monoFont
-        use24h: root.use24hClock
-        hostName: typeof sddm !== "undefined" && sddm ? sddm.hostName : ""
-        widgetWidth: root.wideLayout ? Math.min(340, root.cardWidth) : root.cardWidth
-    }
-
-    // Handheld login console anchored right-side vertically centered (leaves center open)
-    ViridiaLoginConsole {
-        id: loginConsole
-        x: root.wideLayout ? (root.width - width - 38) : Math.round((root.width - width) / 2)
-        y: root.wideLayout
-            ? Math.round((root.height - height) / 2)
-            : Math.min(root.height - height - 74, clockWidget.y + clockWidget.height + 16)
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        width: Math.round(height * (800.0 / 1235.0))
         themeState: root.themeState
         monoFont: root.monoFont
         uiFont: root.uiFont
-        cardWidth: root.cardWidth
-        showUserAvatar: root.showUserAvatar
-        ignoreDefaultFaceIcon: root.ignoreDefaultFaceIcon
         allowEmptyPassword: root.allowEmptyPassword
         clearPasswordOnError: root.clearPasswordOnError
+        showUserAvatar: root.showUserAvatar
+        ignoreDefaultFaceIcon: root.ignoreDefaultFaceIcon
 
-        onLoginSubmitted: function(username, password) {
-            root.loginSubmitted(username, password)
-        }
+        onLoginSubmitted: function(username, password) { root.loginSubmitted(username, password) }
+        onSuspendRequested: root.suspendRequested()
+        onRebootRequested: root.rebootRequested()
+        onPowerOffRequested: root.powerOffRequested()
     }
 
-    // Bottom-left session pill in bold-inked cartridge style with hard ink shadow
-    Item {
-        visible: root.sessionCount > 0
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.margins: 22
-        width: sessionRow.implicitWidth + 26
-        height: 40
+    // Right-top hanging lantern: date/time + relevant host/keyboard/capslock plaque
+    ViridiaLanternPanel {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        height: Math.round(root.height * 0.45)
+        width: Math.round(height * (960.0 / 1029.0))
+        themeState: root.themeState
+        monoFont: root.monoFont
+        uiFont: root.uiFont
+        use24h: root.use24hClock
+        hostName: typeof sddm !== "undefined" && sddm ? sddm.hostName : ""
+        showKeyboardLayout: root.showKeyboardLayout
 
-        Rectangle {
-            x: 3
-            y: 4
-            width: parent.width
-            height: 36
-            radius: 8
-            color: "#AA090F0A"
+        onFocusPasswordRequested: leftPanel.focusPassword()
+    }
+
+    // Right-bottom spirit branch: DE/WM Session selector (replaces SPIRITS OS text)
+    Item {
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: Math.round(root.height * 0.34)
+        width: Math.round(height * (1376.0 / 734.0))
+
+        Image {
+            anchors.fill: parent
+            source: "../../assets/imagens_png/viridia-right-bottom-spirit-branch.png"
+            fillMode: Image.PreserveAspectFit
+            smooth: true
         }
 
+        // DE / WM Session selector nestled in the bottom-right dark moss area
         Rectangle {
-            x: 0
-            y: 0
-            width: parent.width
-            height: 36
-            radius: 8
-            color: ColorManager.withAlpha(root.themeState.surfaceColor, 0.92)
-            border.width: 2.5
-            border.color: "#182018"
+            visible: root.sessionCount > 0
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: 18
+            anchors.bottomMargin: 16
+            width: Math.max(190, sessionRow.implicitWidth + 24)
+            height: 44
+            radius: 12
+            color: "#D8162017"
+            border.width: 2
+            border.color: "#4F6B4B"
 
             Row {
                 id: sessionRow
@@ -196,20 +135,19 @@ Item {
                 spacing: 8
 
                 Rectangle {
-                    width: 22
-                    height: 22
-                    radius: 5
+                    visible: root.sessionCount > 1
+                    width: 24
+                    height: 24
+                    radius: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    enabled: root.sessionCount > 1
-                    opacity: enabled ? 1.0 : 0.35
-                    color: prevSesMouse.containsMouse && enabled ? root.themeState.accentColor : root.themeState.surfaceAltColor
-                    border.width: 1.5
-                    border.color: "#182018"
+                    color: prevSesMouse.containsMouse ? "#98D48B" : "#253426"
+                    border.width: 1
+                    border.color: "#557450"
 
                     Text {
                         anchors.centerIn: parent
                         text: "◀"
-                        color: prevSesMouse.containsMouse && parent.enabled ? root.themeState.accentTextColor : root.themeState.textColor
+                        color: prevSesMouse.containsMouse ? "#101711" : "#E8F2E2"
                         font.family: root.monoFont
                         font.pixelSize: 10
                     }
@@ -217,40 +155,53 @@ Item {
                     MouseArea {
                         id: prevSesMouse
                         anchors.fill: parent
-                        enabled: parent.enabled
                         hoverEnabled: true
-                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             root.sessionPrevRequested()
-                            loginConsole.focusPassword()
+                            leftPanel.focusPassword()
                         }
                     }
                 }
 
-                Text {
+                Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "CART // " + root.selectedSessionName.toUpperCase()
-                    color: root.themeState.textColor
-                    font.family: root.monoFont
-                    font.pixelSize: 11
-                    font.bold: true
+                    spacing: 1
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "SESSÃO • DE / WM"
+                        color: "#98D48B"
+                        font.family: root.monoFont
+                        font.pixelSize: 9
+                        font.bold: true
+                        font.letterSpacing: 1.0
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: root.selectedSessionName
+                        color: "#F0F8EB"
+                        font.family: root.uiFont
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
                 }
 
                 Rectangle {
-                    width: 22
-                    height: 22
-                    radius: 5
+                    visible: root.sessionCount > 1
+                    width: 24
+                    height: 24
+                    radius: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    enabled: root.sessionCount > 1
-                    opacity: enabled ? 1.0 : 0.35
-                    color: nextSesMouse.containsMouse && enabled ? root.themeState.accentColor : root.themeState.surfaceAltColor
-                    border.width: 1.5
-                    border.color: "#182018"
+                    color: nextSesMouse.containsMouse ? "#98D48B" : "#253426"
+                    border.width: 1
+                    border.color: "#557450"
 
                     Text {
                         anchors.centerIn: parent
                         text: "▶"
-                        color: nextSesMouse.containsMouse && parent.enabled ? root.themeState.accentTextColor : root.themeState.textColor
+                        color: nextSesMouse.containsMouse ? "#101711" : "#E8F2E2"
                         font.family: root.monoFont
                         font.pixelSize: 10
                     }
@@ -258,135 +209,11 @@ Item {
                     MouseArea {
                         id: nextSesMouse
                         anchors.fill: parent
-                        enabled: parent.enabled
-                        hoverEnabled: true
-                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: {
-                            root.sessionNextRequested()
-                            loginConsole.focusPassword()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // Bottom-right tactile hand-inked cartridge power controls
-    Row {
-        anchors.bottom: parent.bottom
-        anchors.right: parent.right
-        anchors.margins: 22
-        width: implicitWidth
-        height: 40
-        spacing: 10
-
-        Repeater {
-            model: [
-                { key: "suspend", label: "SLEEP", can: (typeof sddm !== "undefined" && sddm ? sddm.canSuspend : true), accent: root.themeState.accentColor },
-                { key: "reboot",  label: "RESET", can: (typeof sddm !== "undefined" && sddm ? sddm.canReboot : true),  accent: root.themeState.warningColor },
-                { key: "power",   label: "POWER", can: (typeof sddm !== "undefined" && sddm ? sddm.canPowerOff : true), accent: root.themeState.errorColor }
-            ]
-            delegate: Item {
-                id: vBtn
-                property var btnData: modelData
-                enabled: btnData.can
-                opacity: enabled ? 1.0 : 0.45
-                width: vBtnRow.implicitWidth + 24
-                height: 40
-
-                // Hard ink drop shadow matching Viridia handheld chassis
-                Rectangle {
-                    x: 3
-                    y: 4
-                    width: parent.width
-                    height: 36
-                    radius: 8
-                    color: "#AA090F0A"
-                }
-
-                Rectangle {
-                    x: 0
-                    y: vMouse.pressed ? 2 : 0
-                    width: parent.width
-                    height: 36
-                    radius: 8
-                    color: vMouse.containsMouse
-                        ? ColorManager.withAlpha(root.themeState.surfaceAltColor, 0.96)
-                        : ColorManager.withAlpha(root.themeState.surfaceColor, 0.92)
-                    border.width: 2.5
-                    border.color: vMouse.containsMouse ? vBtn.btnData.accent : "#182018"
-
-                    Row {
-                        id: vBtnRow
-                        anchors.centerIn: parent
-                        spacing: 7
-
-                        Canvas {
-                            width: 13
-                            height: 13
-                            anchors.verticalCenter: parent.verticalCenter
-                            property color iconCol: vMouse.containsMouse ? vBtn.btnData.accent : root.themeState.accentColor
-                            onIconColChanged: requestPaint()
-
-                            onPaint: {
-                                var ctx = getContext("2d")
-                                ctx.clearRect(0, 0, width, height)
-                                ctx.strokeStyle = iconCol
-                                ctx.fillStyle = iconCol
-                                ctx.lineWidth = 2.0
-                                ctx.lineCap = "square"
-
-                                if (vBtn.btnData.key === "suspend") {
-                                    // Retro Z sleep glyph
-                                    ctx.beginPath()
-                                    ctx.moveTo(2, 3)
-                                    ctx.lineTo(10, 3)
-                                    ctx.lineTo(2, 10)
-                                    ctx.lineTo(10, 10)
-                                    ctx.stroke()
-                                } else if (vBtn.btnData.key === "reboot") {
-                                    // Square retro reset loop
-                                    ctx.beginPath()
-                                    ctx.moveTo(10, 4)
-                                    ctx.lineTo(3, 4)
-                                    ctx.lineTo(3, 10)
-                                    ctx.lineTo(10, 10)
-                                    ctx.lineTo(10, 7)
-                                    ctx.stroke()
-                                    ctx.fillRect(8, 2, 3, 3)
-                                } else {
-                                    // Power switch glyph
-                                    ctx.beginPath()
-                                    ctx.arc(6.5, 7, 4.2, -Math.PI * 0.3, Math.PI * 1.3)
-                                    ctx.stroke()
-                                    ctx.beginPath()
-                                    ctx.moveTo(6.5, 1.5)
-                                    ctx.lineTo(6.5, 6)
-                                    ctx.stroke()
-                                }
-                            }
-                        }
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: vBtn.btnData.label
-                            color: vMouse.containsMouse ? vBtn.btnData.accent : root.themeState.textColor
-                            font.family: root.monoFont
-                            font.pixelSize: 11
-                            font.bold: true
-                        }
-                    }
-
-                    MouseArea {
-                        id: vMouse
-                        anchors.fill: parent
-                        enabled: vBtn.enabled
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            if (vBtn.btnData.key === "suspend") root.suspendRequested()
-                            else if (vBtn.btnData.key === "reboot") root.rebootRequested()
-                            else root.powerOffRequested()
+                            root.sessionNextRequested()
+                            leftPanel.focusPassword()
                         }
                     }
                 }

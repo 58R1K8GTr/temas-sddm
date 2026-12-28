@@ -51,7 +51,7 @@ else
 fi
 
 if [[ -z "$THEME_ARG" ]]; then
-    exec "$GREETER_BIN" --test-mode --theme "$SCRIPT_DIR"
+    exec env QML_XHR_ALLOW_FILE_READ=1 "$GREETER_BIN" --test-mode --theme "$SCRIPT_DIR"
 fi
 
 case "$THEME_ARG" in
@@ -101,4 +101,4 @@ with open(dst, "w", encoding="utf-8") as f:
 PYEOF
 
 echo "Pré-visualizando tema '$THEME_ARG' (sem alterar $SCRIPT_DIR/theme.conf)..."
-"$GREETER_BIN" --test-mode --theme "$TMP_DIR"
+QML_XHR_ALLOW_FILE_READ=1 "$GREETER_BIN" --test-mode --theme "$TMP_DIR"
