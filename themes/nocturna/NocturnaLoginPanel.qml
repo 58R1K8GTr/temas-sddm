@@ -22,6 +22,7 @@ Item {
     property bool hasBattery: false
     property int batteryPercent: -1
     property bool batteryCharging: false
+    property bool capsLockActive: false
 
     // Always display login username, never full name
     property int selectedUserIndex: (typeof userModel !== "undefined" && userModel && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
@@ -39,7 +40,7 @@ Item {
     property string weekdayText: ""
     property string dateText: ""
 
-    readonly property bool hasCapsLock: typeof keyboard !== "undefined" && keyboard && keyboard.capsLock
+    readonly property bool hasCapsLock: (typeof keyboard !== "undefined" && keyboard && keyboard.capsLock) || root.capsLockActive
 
     signal loginSubmitted(string username, string password)
     signal sessionPrevRequested()

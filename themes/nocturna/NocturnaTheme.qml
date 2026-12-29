@@ -116,6 +116,7 @@ Item {
         hasBattery: sysStatus.hasBattery
         batteryPercent: sysStatus.batteryPercent
         batteryCharging: sysStatus.batteryCharging
+        capsLockActive: sysStatus.capsLockActive
 
         onLoginSubmitted: function(username, password) {
             root.loginSubmitted(username, password)

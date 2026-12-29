@@ -56,7 +56,7 @@ Item {
     property string timeText: ""
 
     readonly property int frameSize: Math.max(440, Math.min(620, root.height - 28, root.width - 48))
-    readonly property bool hasCapsLock: typeof keyboard !== "undefined" && keyboard && keyboard.capsLock
+    readonly property bool hasCapsLock: (typeof keyboard !== "undefined" && keyboard && keyboard.capsLock) || sysStatus.capsLockActive
 
     readonly property string sessionProtocol: {
         var s = (root.selectedSessionName || "").toLowerCase()

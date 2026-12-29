@@ -17,6 +17,11 @@ Item {
     property string internetText: "Verificando..."
     property bool statusAvailable: false
 
+    // Real Caps Lock LED state (works on Wayland where keyboard.capsLock is often stuck false)
+    property bool capsLockActive: false
+    property string capsLockLedPath: ""
+    property bool capsLockSearched: false
+
     readonly property var netCandidates: [
         { name: "wlp2s0", type: "Wi-Fi" },
         { name: "wlp1s0", type: "Wi-Fi" },
@@ -122,12 +127,45 @@ Item {
         root.statusAvailable = foundAny
     }
 
-    Component.onCompleted: refresh()
+    function refreshCapsLock() {
+        var foundPath = root.capsLockLedPath
+        if (foundPath === "" && !root.capsLockSearched) {
+            root.capsLockSearched = true
+            for (var k = 0; k < 20; k++) {
+                var p = "/sys/class/leds/input" + k + "::capslock/brightness"
+                var v = readTextSync(p)
+                if (v !== "") {
+                    foundPath = p
+                    root.capsLockLedPath = p
+                    break
+                }
+            }
+        }
+        if (foundPath !== "") {
+            var val = readTextSync(foundPath)
+            if (val !== "") {
+                root.capsLockActive = (parseInt(val, 10) > 0)
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        refresh()
+        refreshCapsLock()
+    }
 
     Timer {
         interval: 5000
         running: true
         repeat: true
         onTriggered: root.refresh()
+    }
+
+    // Fast polling for instant Caps Lock feedback on Wayland
+    Timer {
+        interval: 250
+        running: true
+        repeat: true
+        onTriggered: root.refreshCapsLock()
     }
 }

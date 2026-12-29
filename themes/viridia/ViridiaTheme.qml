@@ -31,6 +31,10 @@ Item {
     readonly property bool allowEmptyPassword: ColorManager.boolConfig(root.cfg, "allowEmptyPassword", false)
     readonly property bool clearPasswordOnError: ColorManager.boolConfig(root.cfg, "clearPasswordOnError", true)
 
+    SystemStatus {
+        id: sysStatus
+    }
+
     function focusPassword() {
         leftPanel.focusPassword()
     }
@@ -97,6 +101,7 @@ Item {
         use24h: root.use24hClock
         hostName: typeof sddm !== "undefined" && sddm ? sddm.hostName : ""
         showKeyboardLayout: root.showKeyboardLayout
+        capsLockActive: sysStatus.capsLockActive
 
         onFocusPasswordRequested: leftPanel.focusPassword()
     }

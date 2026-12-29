@@ -50,6 +50,9 @@ else
     exit 1
 fi
 
+# Permite que SystemStatus.qml leia Caps Lock (LED do kernel), bateria e internet via file://
+export QML_XHR_ALLOW_FILE_READ=1
+
 if [[ -z "$THEME_ARG" ]]; then
     exec env QML_XHR_ALLOW_FILE_READ=1 "$GREETER_BIN" --test-mode --theme "$SCRIPT_DIR"
 fi

@@ -262,7 +262,7 @@ Item {
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: (root.selectedRealName || "USUÁRIO").toUpperCase()
+                        text: (root.selectedUser || "viajante").toUpperCase()
                         color: "#F3FAEE"
                         font.family: root.uiFont
                         font.pixelSize: Math.max(16, Math.round(root.height * 0.024))
@@ -325,10 +325,11 @@ Item {
                     smooth: true
                 }
 
-                // Lock icon on left
+                // Lock icon inside the left groove (clear of the bark decoration)
                 Canvas {
-                    x: Math.round(parent.width * 0.065)
+                    x: Math.round(parent.width * 0.105)
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -1
                     width: 15
                     height: 15
                     onPaint: {
@@ -350,8 +351,10 @@ Item {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: Math.round(parent.width * 0.14)
-                    anchors.rightMargin: Math.round(parent.width * 0.15)
+                    anchors.leftMargin: Math.round(parent.width * 0.18)
+                    anchors.rightMargin: Math.round(parent.width * 0.19)
+                    anchors.topMargin: Math.round(parent.height * 0.21)
+                    anchors.bottomMargin: Math.round(parent.height * 0.23)
 
                     color: "#F3FAEE"
                     selectionColor: "#98D48B"
@@ -384,10 +387,11 @@ Item {
                     }
                 }
 
-                // Eye toggle on right
+                // Eye toggle inside the right groove (clear of the bark decoration)
                 Item {
-                    x: Math.round(parent.width * 0.855)
+                    x: Math.round(parent.width * 0.825)
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -1
                     width: 24
                     height: 24
 

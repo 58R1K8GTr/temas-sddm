@@ -9,6 +9,7 @@ Item {
     property bool use24h: true
     property string hostName: ""
     property bool showKeyboardLayout: true
+    property bool capsLockActive: false
 
     signal focusPasswordRequested()
 
@@ -138,7 +139,7 @@ Item {
 
         Text {
             width: parent.width
-            property bool capsOn: typeof keyboard !== "undefined" && keyboard && keyboard.capsLock
+            property bool capsOn: (typeof keyboard !== "undefined" && keyboard && keyboard.capsLock) || root.capsLockActive
             text: capsOn ? "CAPS LOCK • ATIVADO" : "CAPS LOCK • INATIVO"
             color: capsOn ? "#F0C674" : "#BBD0B4"
             font.family: root.monoFont
