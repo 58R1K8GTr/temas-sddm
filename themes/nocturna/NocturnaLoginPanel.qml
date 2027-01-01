@@ -1,4 +1,5 @@
 import QtQuick 2.0
+import "../../components"
 import "../../utils/ColorManager.js" as ColorManager
 
 Item {
@@ -16,13 +17,19 @@ Item {
     property bool clearPasswordOnError: true
 
     // Live system status injected from NocturnaTheme
-    property string internetText: "Verificando..."
-    property bool internetConnected: false
     property string batteryText: "Energia AC"
     property bool hasBattery: false
     property int batteryPercent: -1
     property bool batteryCharging: false
     property bool capsLockActive: false
+    readonly property string keyboardLayoutName: (typeof keyboard !== "undefined" && keyboard && keyboard.layouts
+        && keyboard.layouts.length > 0 && keyboard.currentLayout >= 0 && keyboard.currentLayout < keyboard.layouts.length)
+        ? keyboard.layouts[keyboard.currentLayout].shortName
+        : "Padrão"
+
+    MountedDevices {
+        id: mountedDevices
+    }
 
     // Always display login username, never full name
     property int selectedUserIndex: (typeof userModel !== "undefined" && userModel && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
@@ -167,12 +174,14 @@ Item {
     // LEFT ARCH — TOP SLOT: DATA & HORA
     // =========================================================================
     Column {
-        x: root.width * 0.13
-        y: root.height * 0.585
+        x: root.width * 0.14
+        y: root.height * 0.60
         width: root.width * 0.145
         spacing: 2
 
         Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.timeText
             color: root.themeState.textColor
@@ -182,6 +191,8 @@ Item {
         }
 
         Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.weekdayText + ", " + root.dateText
             color: root.themeState.accentColor
@@ -192,17 +203,19 @@ Item {
     }
 
     // =========================================================================
-    // LEFT ARCH — BOTTOM SLOT: BATERIA
+    // LEFT ARCH — BOTTOM SLOT: BATERIA OR KEYBOARD LAYOUT
     // =========================================================================
     Column {
-        x: root.width * 0.13
-        y: root.height * 0.768
+        x: root.width * 0.14
+        y: root.height * 0.782
         width: root.width * 0.145
         spacing: 3
 
         Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "BATERIA"
+            text: root.hasBattery ? "BATERIA" : "TECLADO"
             color: root.themeState.accentColor
             font.family: root.serifFont
             font.pixelSize: Math.max(9, Math.round(root.height * 0.018))
@@ -211,10 +224,10 @@ Item {
         }
 
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
+            anchors.horizontalCenter: parent.horizontalCenter
             horizontalAlignment: Text.AlignHCenter
-            text: root.batteryText
+            text: root.hasBattery ? root.batteryText : root.keyboardLayoutName
             color: root.hasBattery && root.batteryPercent <= 20 && !root.batteryCharging
                 ? root.themeState.errorColor
                 : root.themeState.textColor
@@ -465,12 +478,14 @@ Item {
     // RIGHT ARCH — TOP SLOT: SESSÃO (with stylized Gothic arrows)
     // =========================================================================
     Column {
-        x: root.width * 0.72
+        x: root.width * 0.70
         y: root.height * 0.525
         width: root.width * 0.145
         spacing: 4
 
         Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             anchors.horizontalCenter: parent.horizontalCenter
             text: "SESSÃO"
             color: root.themeState.accentColor
@@ -579,31 +594,46 @@ Item {
     }
 
     // =========================================================================
-    // RIGHT ARCH — MIDDLE SLOT: INTERNET
+    // RIGHT ARCH — MIDDLE SLOT: USER-MOUNTED STORAGE
     // =========================================================================
     Column {
-        x: root.width * 0.72
+        x: root.width * 0.70
         y: root.height * 0.672
         width: root.width * 0.145
         spacing: 2
 
         Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "INTERNET"
+            text: "MONTAGENS"
             color: root.themeState.accentColor
             font.family: root.serifFont
             font.pixelSize: Math.max(9, Math.round(root.height * 0.017))
             font.letterSpacing: 1.1
         }
 
+        Repeater {
+            model: mountedDevices.paths.slice(0, 3)
+            delegate: Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: modelData
+                color: root.themeState.textColor
+                font.family: root.bodyFont
+                font.pixelSize: Math.max(8, Math.round(root.height * 0.016))
+                elide: Text.ElideMiddle
+            }
+        }
+
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            visible: mountedDevices.readable && mountedDevices.paths.length === 0
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: root.internetText
-            color: root.internetConnected ? root.themeState.successColor : root.themeState.errorColor
+            text: "Nenhum volume externo"
+            color: root.themeState.subtextColor
             font.family: root.bodyFont
-            font.pixelSize: Math.max(9, Math.round(root.height * 0.019))
+            font.pixelSize: Math.max(8, Math.round(root.height * 0.016))
             elide: Text.ElideRight
         }
     }
@@ -612,12 +642,14 @@ Item {
     // RIGHT ARCH — BOTTOM SLOT: CAPS LOCK
     // =========================================================================
     Column {
-        x: root.width * 0.72
+        x: root.width * 0.70
         y: root.height * 0.802
         width: root.width * 0.145
         spacing: 1
 
         Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             anchors.horizontalCenter: parent.horizontalCenter
             text: "CAPS LOCK"
             color: root.themeState.accentColor
@@ -627,6 +659,8 @@ Item {
         }
 
         Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.hasCapsLock ? "Ativado" : "Desativado"
             color: root.hasCapsLock ? root.themeState.warningColor : root.themeState.subtextColor

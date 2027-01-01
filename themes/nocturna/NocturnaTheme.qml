@@ -110,8 +110,6 @@ Item {
         sessionCount: root.sessionCount
         allowEmptyPassword: root.allowEmptyPassword
         clearPasswordOnError: root.clearPasswordOnError
-        internetText: sysStatus.internetText
-        internetConnected: sysStatus.internetConnected
         batteryText: sysStatus.batteryText
         hasBattery: sysStatus.hasBattery
         batteryPercent: sysStatus.batteryPercent

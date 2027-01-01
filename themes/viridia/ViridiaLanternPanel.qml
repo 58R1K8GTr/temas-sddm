@@ -97,9 +97,9 @@ Item {
 
     // Relevant login info inside the hanging plaque below the lantern (replaces fake notifications)
     Column {
-        x: Math.round(root.width * 0.43)
+        x: Math.round(root.width * 0.49)
         y: Math.round(root.height * 0.77)
-        width: Math.round(root.width * 0.42)
+        width: Math.round(root.width * 0.38)
         spacing: 4
 
         Text {

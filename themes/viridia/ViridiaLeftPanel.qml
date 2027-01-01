@@ -1,4 +1,5 @@
 import QtQuick 2.0
+import "../../components"
 import "../../utils/ColorManager.js" as ColorManager
 
 Item {
@@ -31,14 +32,9 @@ Item {
     property string statusMessage: "Bem-vindo de volta"
     property color statusColor: "#D8E8D0"
 
-    // Optional live /proc stats (works when QML_XHR_ALLOW_FILE_READ=1; falls back cleanly otherwise)
-    property bool hasLiveStats: false
-    property real cpuPercent: 0
-    property real ramPercent: 0
-    property real batteryPercent: -1
-    property real prevIdle: 0
-    property real prevTotal: 0
-    property real dayProgress: 0
+    MountedDevices {
+        id: mountedDevices
+    }
 
     function focusPassword() {
         passwordInput.forceActiveFocus()
@@ -101,82 +97,6 @@ Item {
         root.statusColor = "#D8E8D0"
         root.statusMessage = "Autenticando..."
         root.loginSubmitted(user, pass)
-    }
-
-    function readLocalText(url, cb) {
-        try {
-            var xhr = new XMLHttpRequest()
-            xhr.open("GET", url)
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState === XMLHttpRequest.DONE) {
-                    if (xhr.responseText && xhr.responseText.length > 0) {
-                        cb(xhr.responseText)
-                    }
-                }
-            }
-            xhr.send()
-        } catch (e) {}
-    }
-
-    function refreshSystemMetrics() {
-        var now = new Date()
-        root.dayProgress = ((now.getHours() * 60 + now.getMinutes()) / 1440.0) * 100.0
-
-        readLocalText("file:///proc/meminfo", function(txt) {
-            var totalMatch = txt.match(/MemTotal:\s+(\d+)/)
-            var availMatch = txt.match(/MemAvailable:\s+(\d+)/)
-            if (totalMatch && availMatch) {
-                var total = parseInt(totalMatch[1], 10)
-                var avail = parseInt(availMatch[1], 10)
-                if (total > 0) {
-                    root.ramPercent = Math.round(((total - avail) / total) * 100)
-                    root.hasLiveStats = true
-                }
-            }
-        })
-
-        readLocalText("file:///proc/stat", function(txt) {
-            var first = txt.split("\n")[0]
-            var parts = first.trim().split(/\s+/)
-            if (parts.length >= 5 && parts[0] === "cpu") {
-                var idle = parseInt(parts[4], 10) + (parts.length > 5 ? parseInt(parts[5], 10) : 0)
-                var tot = 0
-                for (var i = 1; i < Math.min(parts.length, 8); i++) {
-                    tot += parseInt(parts[i], 10)
-                }
-                if (root.prevTotal > 0 && tot > root.prevTotal) {
-                    var dt = tot - root.prevTotal
-                    var di = idle - root.prevIdle
-                    root.cpuPercent = Math.max(1, Math.min(100, Math.round(((dt - di) / dt) * 100)))
-                    root.hasLiveStats = true
-                }
-                root.prevTotal = tot
-                root.prevIdle = idle
-            }
-        })
-
-        readLocalText("file:///sys/class/power_supply/BAT0/capacity", function(txt) {
-            var cap = parseInt(txt.trim(), 10)
-            if (!isNaN(cap)) {
-                root.batteryPercent = Math.max(0, Math.min(100, cap))
-            }
-        })
-    }
-
-    Component.onCompleted: refreshSystemMetrics()
-
-    Timer {
-        interval: 400
-        running: root.visible
-        repeat: false
-        onTriggered: root.refreshSystemMetrics()
-    }
-
-    Timer {
-        interval: 2500
-        running: root.visible
-        repeat: true
-        onTriggered: root.refreshSystemMetrics()
     }
 
     Repeater {
@@ -560,107 +480,43 @@ Item {
     // BOTTOM DARK-MOSS CHAMBER: REAL SYSTEM STATUS WITH LEAF PERCENTAGE BARS
     // =========================================================================
     Column {
-        x: Math.round(root.width * 0.05)
-        y: Math.round(root.height * 0.755)
-        width: Math.round(root.width * 0.56)
+        x: Math.round(root.width * 0.12)
+        y: Math.round(root.height * 0.795)
+        width: Math.round(root.width * 0.45)
         spacing: Math.max(6, Math.round(root.height * 0.011))
+        clip: true
 
         Text {
-            text: "STATUS DO SISTEMA"
+            width: parent.width
+            text: "DISPOSITIVOS MONTADOS"
             color: "#F0F8EB"
             font.family: root.uiFont
-            font.pixelSize: Math.max(12, Math.round(root.height * 0.016))
+            font.pixelSize: Math.max(11, Math.round(root.height * 0.014))
             font.bold: true
             font.letterSpacing: 1.0
+            elide: Text.ElideRight
         }
 
-        // CPU row with leaf bar (shown when live /proc stats are available)
-        Row {
-            visible: root.hasLiveStats
-            spacing: 8
-            Text {
-                width: 96
-                anchors.verticalCenter: parent.verticalCenter
-                text: "CPU  • " + Math.round(root.cpuPercent) + "%"
+        Repeater {
+            model: mountedDevices.paths.slice(0, 5)
+            delegate: Text {
+                text: "◆  " + modelData
                 color: "#D8E8D0"
                 font.family: root.monoFont
-                font.pixelSize: Math.max(10, Math.round(root.height * 0.013))
-            }
-            LeafProgressBar {
-                anchors.verticalCenter: parent.verticalCenter
-                percentage: root.cpuPercent
-                leafCount: 10
-                leafSize: Math.max(20, Math.round(root.height * 0.025))
-            }
-        }
-
-        // RAM row with leaf bar (shown when live /proc stats are available)
-        Row {
-            visible: root.hasLiveStats
-            spacing: 8
-            Text {
-                width: 96
-                anchors.verticalCenter: parent.verticalCenter
-                text: "RAM  • " + Math.round(root.ramPercent) + "%"
-                color: "#D8E8D0"
-                font.family: root.monoFont
-                font.pixelSize: Math.max(10, Math.round(root.height * 0.013))
-            }
-            LeafProgressBar {
-                anchors.verticalCenter: parent.verticalCenter
-                percentage: root.ramPercent
-                leafCount: 10
-                leafSize: Math.max(20, Math.round(root.height * 0.025))
-            }
-        }
-
-        // Battery row with leaf bar (if laptop battery exists)
-        Row {
-            visible: root.batteryPercent >= 0
-            spacing: 8
-            Text {
-                width: 96
-                anchors.verticalCenter: parent.verticalCenter
-                text: "BAT  • " + Math.round(root.batteryPercent) + "%"
-                color: "#D8E8D0"
-                font.family: root.monoFont
-                font.pixelSize: Math.max(10, Math.round(root.height * 0.013))
-            }
-            LeafProgressBar {
-                anchors.verticalCenter: parent.verticalCenter
-                percentage: root.batteryPercent
-                leafCount: 10
-                leafSize: Math.max(20, Math.round(root.height * 0.025))
-            }
-        }
-
-        // Fallback Day Progress leaf bar when /proc file read is disabled in SDDM
-        Row {
-            visible: !root.hasLiveStats
-            spacing: 8
-            Text {
-                width: 96
-                anchors.verticalCenter: parent.verticalCenter
-                text: "DIA  • " + Math.round(root.dayProgress) + "%"
-                color: "#D8E8D0"
-                font.family: root.monoFont
-                font.pixelSize: Math.max(10, Math.round(root.height * 0.013))
-            }
-            LeafProgressBar {
-                anchors.verticalCenter: parent.verticalCenter
-                percentage: root.dayProgress
-                leafCount: 10
-                leafSize: Math.max(20, Math.round(root.height * 0.025))
+                font.pixelSize: Math.max(9, Math.round(root.height * 0.012))
+                elide: Text.ElideMiddle
+                width: parent.width
             }
         }
 
         Text {
+            visible: userRepeater.count > 0 || (typeof sddm !== "undefined" && sddm && sddm.hostName)
+            width: parent.width
             text: "USUÁRIOS • " + userRepeater.count + "   |   HOST • " + (typeof sddm !== "undefined" && sddm && sddm.hostName ? sddm.hostName : "linux")
             color: "#BDD1B5"
             font.family: root.monoFont
             font.pixelSize: Math.max(10, Math.round(root.height * 0.013))
             elide: Text.ElideRight
-            width: parent.width
         }
     }
 }

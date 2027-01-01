@@ -29,7 +29,8 @@ case "$MODE" in
   echo ""
   echo "Para ativar no SDDM, configure /etc/sddm.conf.d/10-theme.conf com:"
   echo "  [Theme]"
-  echo "  Current=$TARGET_DIR"
+  echo "  ThemeDir=$HOME/.local/share/sddm/themes"
+  echo "  Current=$THEME_NAME"
   ;;
 --system)
   TARGET_DIR="/usr/share/sddm/themes/$THEME_NAME"

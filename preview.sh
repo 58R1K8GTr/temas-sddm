@@ -7,7 +7,7 @@ THEME_ARG=""
 usage() {
     cat <<'EOF'
 Uso: ./preview.sh [tema]
-     ./preview.sh [--theme <aurelia|viridia|nocturna>]
+     ./preview.sh [--theme <aurelia|viridia|nocturna|aetherdock>]
 
 Pré-visualiza o tema SDDM sem modificar o arquivo theme.conf.
 Se nenhum tema for informado, usa o tema definido em theme.conf.
@@ -50,17 +50,29 @@ else
     exit 1
 fi
 
-# Permite que SystemStatus.qml leia Caps Lock (LED do kernel), bateria e internet via file://
-export QML_XHR_ALLOW_FILE_READ=1
+# Allow local file reads in preview for Viridia's mounted-filesystem list.
 
 if [[ -z "$THEME_ARG" ]]; then
+    THEME_ARG="$(sed -nE 's/^[[:space:]]*theme[[:space:]]*=[[:space:]]*([a-zA-Z0-9_-]+).*/\1/p' "$SCRIPT_DIR/theme.conf" | head -n 1)"
+    if [[ -z "$THEME_ARG" ]]; then
+        echo "Erro: não encontrei uma opção 'theme=' válida em $SCRIPT_DIR/theme.conf." >&2
+        exit 1
+    fi
+    case "$THEME_ARG" in
+        aurelia|viridia|nocturna|aetherdock) ;;
+        *)
+            echo "Erro: tema inválido '$THEME_ARG' em $SCRIPT_DIR/theme.conf. Use: aurelia, viridia, nocturna ou aetherdock." >&2
+            exit 1
+            ;;
+    esac
+    echo "Pré-visualizando '$THEME_ARG' direto dos arquivos atuais do projeto..."
     exec env QML_XHR_ALLOW_FILE_READ=1 "$GREETER_BIN" --test-mode --theme "$SCRIPT_DIR"
 fi
 
 case "$THEME_ARG" in
-    aurelia|viridia|nocturna) ;;
+    aurelia|viridia|nocturna|aetherdock) ;;
     *)
-        echo "Erro: tema inválido '$THEME_ARG'. Use: aurelia, viridia ou nocturna." >&2
+        echo "Erro: tema inválido '$THEME_ARG'. Use: aurelia, viridia, nocturna ou aetherdock." >&2
         exit 1
         ;;
 esac
@@ -103,5 +115,5 @@ with open(dst, "w", encoding="utf-8") as f:
     f.writelines(out)
 PYEOF
 
-echo "Pré-visualizando tema '$THEME_ARG' (sem alterar $SCRIPT_DIR/theme.conf)..."
+echo "Pré-visualizando '$THEME_ARG' (sem alterar $SCRIPT_DIR/theme.conf)..."
 QML_XHR_ALLOW_FILE_READ=1 "$GREETER_BIN" --test-mode --theme "$TMP_DIR"

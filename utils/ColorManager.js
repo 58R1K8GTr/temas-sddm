@@ -42,6 +42,20 @@ var THEME_DEFAULTS = {
         warningColor: "#E6BE86",
         successColor: "#92CFAF",
         fireflyColor: "#9EB8FF"
+    },
+    aetherdock: {
+        bgColor: "#140D08",
+        surfaceColor: "#24170F",
+        surfaceAltColor: "#332116",
+        textColor: "#F5E6C8",
+        subtextColor: "#C8AE86",
+        borderColor: "#8C6530",
+        accentColor: "#E8A444",
+        accentTextColor: "#1B1008",
+        errorColor: "#FF6B4A",
+        warningColor: "#F4B942",
+        successColor: "#8FC98A",
+        fireflyColor: "#FFB347"
     }
 }
 

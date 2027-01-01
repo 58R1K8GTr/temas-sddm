@@ -139,7 +139,9 @@ Item {
             ? "themes/viridia/ViridiaTheme.qml"
             : (root.activeTheme === "nocturna"
                 ? "themes/nocturna/NocturnaTheme.qml"
-                : "themes/aurelia/AureliaTheme.qml")
+                : (root.activeTheme === "aetherdock"
+                    ? "themes/aetherdock/AetherDockTheme.qml"
+                    : "themes/aurelia/AureliaTheme.qml"))
         themeLoader.setSource(targetUrl, {
             "themeState": themeState,
             "cfg": root.cfg,

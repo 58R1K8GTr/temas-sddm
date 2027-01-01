@@ -1,4 +1,4 @@
-# Temas SDDM — Aurelia, Viridia & Nocturna
+# Temas SDDM — coleção de Aurelia, Viridia & Nocturna
 
 Coleção de três temas SDDM (Qt 6 / QML) completamente independentes entre si, alternáveis pelo campo `theme=` no arquivo [`theme.conf`](theme.conf). Distribuído sob licença copyleft ([COPYING](COPYING)).
 

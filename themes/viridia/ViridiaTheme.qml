@@ -68,7 +68,7 @@ Item {
         animationsEnabled: root.enableAnimations
     }
 
-    // Left illustrated frame: login leaf chamber + power buttons + system status leaf bars
+    // Left illustrated frame: login, power controls and mounted storage paths
     ViridiaLeftPanel {
         id: leftPanel
         anchors.top: parent.top

@@ -1,10 +1,10 @@
 [SddmGreeterTheme]
-Name=Temas SDDM Fantasia (Aurelia & Viridia)
-Description=Coleção de temas SDDM de fantasia silvestre (Aurelia e Viridia) com bloco de notas manuscrito, vaga-lumes e sincronização via Matugen.
+Name=Temas SDDM
+Description=Coleção de três subtemas SDDM: Aurelia, Viridia e Nocturna.
 Author=Custom
 Version=2.0
 MainScript=Main.qml
-Theme-Id=aurelia
+Theme-Id=temas-sddm
 QtVersion=6
 ConfigFile=theme.conf
 TranslationsDirectory=translations
