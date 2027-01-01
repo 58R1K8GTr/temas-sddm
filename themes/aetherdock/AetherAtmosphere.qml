@@ -26,106 +26,158 @@ Item {
         repeat: true
         onTriggered: {
             const step = 0.016 * root.speedMultiplier
-            // Top-left train: g1 (1.0) -> g2 (0.68) & g3 (0.46)
-            g1.rotation = (g1.rotation + 10.0 * step) % 360
-            g2.rotation = (g2.rotation - 14.7 * step + 360) % 360
-            g3.rotation = (g3.rotation - 21.7 * step + 360) % 360
+            // Top-left cluster: large (1.0) -> medium (0.62) & small (0.38)
+            g1.rotation = (g1.rotation + 9.0 * step) % 360
+            g2.rotation = (g2.rotation - 14.5 * step + 360) % 360
+            g3.rotation = (g3.rotation - 23.6 * step + 360) % 360
 
-            // Right/bottom-right train: g4 (1.0) -> g5 (0.68) -> g6 (0.46)
-            g4.rotation = (g4.rotation + 11.0 * step) % 360
-            g5.rotation = (g5.rotation - 16.2 * step + 360) % 360
-            g6.rotation = (g6.rotation + 23.9 * step) % 360
+            // Right & bottom-right cluster: large (1.0) -> medium (0.62) -> small (0.38)
+            g4.rotation = (g4.rotation + 9.5 * step) % 360
+            g5.rotation = (g5.rotation - 15.3 * step + 360) % 360
+            g6.rotation = (g6.rotation + 25.0 * step) % 360
+
+            // Top-right corner cluster: medium -> small
+            g7.rotation = (g7.rotation + 14.0 * step) % 360
+            g8.rotation = (g8.rotation - 22.8 * step + 360) % 360
+
+            // Bottom-left cluster: medium -> small
+            g9.rotation = (g9.rotation - 13.5 * step + 360) % 360
+            g10.rotation = (g10.rotation + 22.0 * step) % 360
         }
     }
 
-    // 1. TOP-LEFT INTERLOCKING GEAR TRAIN
+    // INTERLOCKING GEAR TRAINS (distinct Large / Medium / Small proportions around login console)
     Item {
         id: gearTrain
         anchors.fill: parent
-        opacity: 0.85
+        opacity: 0.88
 
-        readonly property real d1: Math.round(root.consoleH * 0.44)
-        readonly property real d2: Math.round(d1 * 0.68)
-        readonly property real d3: Math.round(d1 * 0.46)
+        // True visual scale hierarchy: Large = 1.00, Medium = 0.62, Small = 0.38
+        readonly property real dLarge:  Math.round(root.consoleH * 0.48)
+        readonly property real dMedium: Math.round(dLarge * 0.62)
+        readonly property real dSmall:  Math.round(dLarge * 0.38)
 
+        // 1. TOP-LEFT CLUSTER
         readonly property real g1cx: root.consoleX + root.consoleW * 0.14
-        readonly property real g1cy: root.consoleY + root.consoleH * 0.03
+        readonly property real g1cy: root.consoleY + root.consoleH * 0.02
 
         Image {
             id: g1
             source: "../../assets/imagens_png/aetherdock-gear-large.png"
-            width: gearTrain.d1
+            width: gearTrain.dLarge
             height: width
             x: Math.round(gearTrain.g1cx - width / 2)
             y: Math.round(gearTrain.g1cy - height / 2)
             smooth: true
         }
 
-        // Meshed to the right of g1 along top edge
         Image {
             id: g2
             source: "../../assets/imagens_png/aetherdock-gear-medium.png"
-            width: gearTrain.d2
+            width: gearTrain.dMedium
             height: width
-            readonly property real dist12: (gearTrain.d1 + gearTrain.d2) * 0.43
+            readonly property real dist12: (gearTrain.dLarge + gearTrain.dMedium) * 0.44
             x: Math.round(gearTrain.g1cx + dist12 * 0.96 - width / 2)
-            y: Math.round(gearTrain.g1cy + dist12 * 0.16 - height / 2)
+            y: Math.round(gearTrain.g1cy + dist12 * 0.14 - height / 2)
             smooth: true
         }
 
-        // Meshed below-left of g1 along left edge
         Image {
             id: g3
             source: "../../assets/imagens_png/aetherdock-gear-small.png"
-            width: gearTrain.d3
+            width: gearTrain.dSmall
             height: width
-            readonly property real dist13: (gearTrain.d1 + gearTrain.d3) * 0.43
+            readonly property real dist13: (gearTrain.dLarge + gearTrain.dSmall) * 0.44
             x: Math.round(gearTrain.g1cx - dist13 * 0.72 - width / 2)
             y: Math.round(gearTrain.g1cy + dist13 * 0.68 - height / 2)
             smooth: true
         }
 
-        // 2. RIGHT & BOTTOM-RIGHT INTERLOCKING GEAR TRAIN
-        readonly property real d4: Math.round(root.consoleH * 0.40)
-        readonly property real d5: Math.round(d4 * 0.68)
-        readonly property real d6: Math.round(d4 * 0.46)
-
+        // 2. RIGHT & BOTTOM-RIGHT CLUSTER
         readonly property real g4cx: root.consoleX + root.consoleW * 0.96
-        readonly property real g4cy: root.consoleY + root.consoleH * 0.36
+        readonly property real g4cy: root.consoleY + root.consoleH * 0.38
 
         Image {
             id: g4
             source: "../../assets/imagens_png/aetherdock-gear-large.png"
-            width: gearTrain.d4
+            width: gearTrain.dLarge
             height: width
             x: Math.round(gearTrain.g4cx - width / 2)
             y: Math.round(gearTrain.g4cy - height / 2)
             smooth: true
         }
 
-        // Meshed below g4 on right edge
         Image {
             id: g5
             source: "../../assets/imagens_png/aetherdock-gear-medium.png"
-            width: gearTrain.d5
+            width: gearTrain.dMedium
             height: width
-            readonly property real dist45: (gearTrain.d4 + gearTrain.d5) * 0.43
-            x: Math.round(gearTrain.g4cx - dist45 * 0.18 - width / 2)
+            readonly property real dist45: (gearTrain.dLarge + gearTrain.dMedium) * 0.44
+            x: Math.round(gearTrain.g4cx - dist45 * 0.16 - width / 2)
             y: Math.round(gearTrain.g4cy + dist45 * 0.96 - height / 2)
             smooth: true
         }
 
-        // Meshed below-left of g5 at bottom-right corner
         Image {
             id: g6
             source: "../../assets/imagens_png/aetherdock-gear-small.png"
-            width: gearTrain.d6
+            width: gearTrain.dSmall
             height: width
-            readonly property real dist56: (gearTrain.d5 + gearTrain.d6) * 0.43
-            readonly property real g5cx: gearTrain.g4cx - ((gearTrain.d4 + gearTrain.d5) * 0.43) * 0.18
-            readonly property real g5cy: gearTrain.g4cy + ((gearTrain.d4 + gearTrain.d5) * 0.43) * 0.96
-            x: Math.round(g5cx - dist56 * 0.70 - width / 2)
-            y: Math.round(g5cy + dist56 * 0.70 - height / 2)
+            readonly property real dist56: (gearTrain.dMedium + gearTrain.dSmall) * 0.44
+            readonly property real g5cx: gearTrain.g4cx - ((gearTrain.dLarge + gearTrain.dMedium) * 0.44) * 0.16
+            readonly property real g5cy: gearTrain.g4cy + ((gearTrain.dLarge + gearTrain.dMedium) * 0.44) * 0.96
+            x: Math.round(g5cx - dist56 * 0.68 - width / 2)
+            y: Math.round(g5cy + dist56 * 0.72 - height / 2)
+            smooth: true
+        }
+
+        // 3. TOP-RIGHT EDGE CLUSTER (Medium + Small)
+        readonly property real g7cx: root.consoleX + root.consoleW * 0.86
+        readonly property real g7cy: root.consoleY + root.consoleH * 0.01
+
+        Image {
+            id: g7
+            source: "../../assets/imagens_png/aetherdock-gear-medium.png"
+            width: gearTrain.dMedium
+            height: width
+            x: Math.round(gearTrain.g7cx - width / 2)
+            y: Math.round(gearTrain.g7cy - height / 2)
+            smooth: true
+        }
+
+        Image {
+            id: g8
+            source: "../../assets/imagens_png/aetherdock-gear-small.png"
+            width: gearTrain.dSmall
+            height: width
+            readonly property real dist78: (gearTrain.dMedium + gearTrain.dSmall) * 0.44
+            x: Math.round(gearTrain.g7cx - dist78 * 0.96 - width / 2)
+            y: Math.round(gearTrain.g7cy - dist78 * 0.14 - height / 2)
+            smooth: true
+        }
+
+        // 4. BOTTOM-LEFT EDGE CLUSTER (Medium + Small)
+        readonly property real g9cx: root.consoleX + root.consoleW * 0.16
+        readonly property real g9cy: root.consoleY + root.consoleH * 0.98
+
+        Image {
+            id: g9
+            source: "../../assets/imagens_png/aetherdock-gear-medium.png"
+            width: gearTrain.dMedium
+            height: width
+            x: Math.round(gearTrain.g9cx - width / 2)
+            y: Math.round(gearTrain.g9cy - height / 2)
+            smooth: true
+        }
+
+        Image {
+            id: g10
+            source: "../../assets/imagens_png/aetherdock-gear-small.png"
+            width: gearTrain.dSmall
+            height: width
+            readonly property real dist910: (gearTrain.dMedium + gearTrain.dSmall) * 0.44
+            x: Math.round(gearTrain.g9cx + dist910 * 0.94 - width / 2)
+            y: Math.round(gearTrain.g9cy + dist910 * 0.16 - height / 2)
             smooth: true
         }
     }

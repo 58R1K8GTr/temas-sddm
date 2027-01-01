@@ -28,9 +28,9 @@ Item {
     readonly property real pw: stripImg.paintedWidth
     readonly property real ph: stripImg.paintedHeight
 
-    // 1. SUSPEND BUTTON (cx = 0.188, cy = 0.500)
+    // 1. SUSPEND BUTTON (seated cleanly over the strip's brass collar at cx=0.188, cy=0.500)
     Item {
-        width: Math.round(root.ph * 0.56)
+        width: Math.round(root.ph * 0.54)
         height: width
         x: Math.round(root.px + root.pw * 0.188 - width / 2)
         y: Math.round(root.py + root.ph * 0.500 - height / 2)
@@ -54,7 +54,7 @@ Item {
 
     // 2. REBOOT BUTTON (cx = 0.390, cy = 0.500)
     Item {
-        width: Math.round(root.ph * 0.56)
+        width: Math.round(root.ph * 0.54)
         height: width
         x: Math.round(root.px + root.pw * 0.390 - width / 2)
         y: Math.round(root.py + root.ph * 0.500 - height / 2)
@@ -78,7 +78,7 @@ Item {
 
     // 3. POWEROFF BUTTON (cx = 0.592, cy = 0.500)
     Item {
-        width: Math.round(root.ph * 0.56)
+        width: Math.round(root.ph * 0.54)
         height: width
         x: Math.round(root.px + root.pw * 0.592 - width / 2)
         y: Math.round(root.py + root.ph * 0.500 - height / 2)
@@ -100,10 +100,10 @@ Item {
         }
     }
 
-    // 4. SESSION DIAL KNOB (cx = 0.819, cy = 0.498)
+    // 4. SESSION DIAL KNOB (fitted flush onto the etched brass dial ring at cx=0.819, cy=0.498)
     Item {
         id: dialHolder
-        width: Math.round(root.ph * 0.72)
+        width: Math.round(root.ph * 0.78)
         height: width
         x: Math.round(root.px + root.pw * 0.819 - width / 2)
         y: Math.round(root.py + root.ph * 0.498 - height / 2)

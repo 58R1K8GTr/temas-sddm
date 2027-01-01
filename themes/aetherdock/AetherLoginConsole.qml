@@ -174,13 +174,13 @@ Item {
             }
         }
 
-        // 2. EDISON CAPSLOCK BULB (snapped directly into socket at cx=0.858, cy=0.235; NO blinking circle)
+        // 2. EDISON CAPSLOCK BULB (screw base seated cleanly inside socket at cx=0.858, cy=0.252)
         Item {
             id: bulbSocket
-            width: Math.round(shakeContainer.pw * 0.135)
+            width: Math.round(shakeContainer.pw * 0.132)
             height: width
             x: Math.round(shakeContainer.px + shakeContainer.pw * 0.858 - width / 2)
-            y: Math.round(shakeContainer.py + shakeContainer.ph * 0.232 - height / 2)
+            y: Math.round(shakeContainer.py + shakeContainer.ph * 0.252 - height / 2)
 
             Image {
                 anchors.fill: parent
@@ -208,13 +208,13 @@ Item {
             }
         }
 
-        // 3. VACUUM-TUBE PASSWORD INPUT (snapped into exact fuse/tube cutout: x=0.195..0.875, cy=0.478)
+        // 3. VACUUM-TUBE PASSWORD INPUT (fitted seamlessly across BOTH brass collars of the cutout)
         Item {
             id: tubeSlot
-            width: Math.round(shakeContainer.pw * 0.71)
+            width: Math.round(shakeContainer.pw * 0.785)
             height: Math.round(width * (512.0 / 2048.0))
-            x: Math.round(shakeContainer.px + shakeContainer.pw * 0.535 - width / 2)
-            y: Math.round(shakeContainer.py + shakeContainer.ph * 0.478 - height / 2)
+            x: Math.round(shakeContainer.px + shakeContainer.pw * 0.532 - width / 2)
+            y: Math.round(shakeContainer.py + shakeContainer.ph * 0.476 - height / 2)
 
             Image {
                 anchors.fill: parent
@@ -223,7 +223,7 @@ Item {
                 smooth: true
             }
 
-            // Warm glowing focus filament overlay (visible when password field has focus)
+            // Warm glowing filament overlay: shown whenever there is text in the password input
             Image {
                 id: tubeGlow
                 anchors.fill: parent
@@ -231,14 +231,14 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 property real pulseVal: 1.0
-                opacity: passwordInput.activeFocus ? pulseVal : 0.0
+                opacity: passwordInput.text.length > 0 ? pulseVal : 0.0
                 Behavior on opacity { NumberAnimation { duration: 220 } }
 
                 SequentialAnimation on pulseVal {
-                    running: passwordInput.activeFocus && root.animationsEnabled
+                    running: passwordInput.text.length > 0 && root.animationsEnabled
                     loops: Animation.Infinite
-                    NumberAnimation { from: 0.65; to: 1.0; duration: 1100; easing.type: Easing.InOutSine }
-                    NumberAnimation { from: 1.0; to: 0.65; duration: 1100; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0.72; to: 1.0; duration: 1100; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 1.0; to: 0.72; duration: 1100; easing.type: Easing.InOutSine }
                 }
             }
 
@@ -261,12 +261,12 @@ Item {
                 }
             }
 
-            // Glass chamber TextInput
+            // Glass chamber TextInput (centered cleanly between brass end-caps)
             Item {
-                x: Math.round(parent.width * 0.27)
-                y: Math.round(parent.height * 0.26)
-                width: Math.round(parent.width * 0.51)
-                height: Math.round(parent.height * 0.48)
+                x: Math.round(parent.width * 0.285)
+                y: Math.round(parent.height * 0.27)
+                width: Math.round(parent.width * 0.49)
+                height: Math.round(parent.height * 0.46)
 
                 TextInput {
                     id: passwordInput
@@ -280,7 +280,7 @@ Item {
                     selectionColor: "#D48832"
                     selectedTextColor: "#FFF5E0"
                     font.family: root.serifFont
-                    font.pixelSize: Math.max(11, Math.round(parent.height * 0.40))
+                    font.pixelSize: Math.max(10, Math.round(parent.height * 0.38))
                     font.bold: true
                     clip: true
 
@@ -291,8 +291,8 @@ Item {
                         color: "#7A5834"
                         opacity: 0.72
                         font.family: root.serifFont
-                        font.pixelSize: Math.max(9, Math.round(parent.height * 0.32))
-                        font.letterSpacing: 1.4
+                        font.pixelSize: Math.max(8, Math.round(parent.height * 0.30))
+                        font.letterSpacing: 1.2
                     }
 
                     Keys.onReturnPressed: root.triggerLogin()
@@ -328,13 +328,13 @@ Item {
             font.letterSpacing: 1.0
         }
 
-        // 4. MECHANICAL PULL-LEVER LOGIN BUTTON (snapped into exact lever socket: x=0.22..0.87, cy=0.755)
+        // 4. MECHANICAL PULL-LEVER LOGIN BUTTON (rosette & T-bracket aligned exact rim-to-rim)
         Item {
             id: leverBtn
-            width: Math.round(shakeContainer.pw * 0.74)
+            width: Math.round(shakeContainer.pw * 0.71)
             height: Math.round(width * (576.0 / 873.0))
-            x: Math.round(shakeContainer.px + shakeContainer.pw * 0.545 - width / 2)
-            y: Math.round(shakeContainer.py + shakeContainer.ph * 0.755 - height * 0.50)
+            x: Math.round(shakeContainer.px + shakeContainer.pw * 0.576 - width / 2)
+            y: Math.round(shakeContainer.py + shakeContainer.ph * 0.758 - height * 0.515)
 
             Image {
                 anchors.fill: parent

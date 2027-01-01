@@ -103,14 +103,14 @@ Item {
         consoleH: loginConsole.height
     }
 
-    // 3. Left Riveted Wood & Brass Login Console (compact 1920x1080 proportion)
+    // 3. Left Riveted Wood & Brass Login Console (balanced sleek proportion)
     AetherLoginConsole {
         id: loginConsole
         anchors.left: parent.left
-        anchors.leftMargin: Math.round(root.width * 0.032)
+        anchors.leftMargin: Math.round(root.width * 0.036)
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -Math.round(root.height * 0.07)
-        width: Math.round(Math.min(root.width * 0.31, root.height * 0.54))
+        anchors.verticalCenterOffset: -Math.round(root.height * 0.06)
+        width: Math.round(Math.min(root.width * 0.255, root.height * 0.44))
         height: Math.round(width * (832.0 / 1248.0))
         themeState: root.themeState
         serifFont: root.serifFont
@@ -125,13 +125,13 @@ Item {
         }
     }
 
-    // 4. Bottom-Left Power Control Strip & Session Dial (aligned to console width)
+    // 4. Bottom-Left Power Control Strip & Session Dial (compact & proportional)
     AetherPowerStrip {
         id: powerStrip
         anchors.horizontalCenter: loginConsole.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.round(root.height * 0.045)
-        width: Math.round(loginConsole.width * 0.88)
+        anchors.bottomMargin: Math.round(root.height * 0.042)
+        width: Math.round(loginConsole.width * 0.82)
         height: Math.round(width * (512.0 / 2048.0))
         serifFont: root.serifFont
         selectedSessionName: root.selectedSessionName
@@ -151,7 +151,7 @@ Item {
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.rightMargin: Math.round(root.width * 0.032)
-        height: Math.round(root.height * 0.36)
+        height: Math.round(root.height * 0.33)
         width: Math.round(height * (864.0 / 1152.0))
         themeState: root.themeState
         serifFont: root.serifFont
@@ -165,14 +165,14 @@ Item {
         animationsEnabled: root.enableAnimations
     }
 
-    // 6. Bottom-Right Brass Nameplate (displays actual OS name from /etc/os-release)
+    // 6. Bottom-Right Brass Nameplate (displays actual OS name cleanly inside inner brass recess)
     Item {
         id: footerPlate
         anchors.right: parent.right
         anchors.rightMargin: Math.round(root.width * 0.032)
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Math.round(root.height * 0.035)
-        width: Math.round(Math.min(root.width * 0.18, 340))
+        width: Math.round(Math.min(root.width * 0.20, 340))
         height: Math.round(width * (448.0 / 2240.0))
 
         Image {
@@ -184,12 +184,18 @@ Item {
 
         Text {
             anchors.centerIn: parent
+            width: Math.round(parent.width * 0.72)
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             text: root.osDisplayName
             color: "#2B190A"
             font.family: root.serifFont
-            font.pixelSize: Math.max(10, Math.round(footerPlate.height * 0.28))
+            font.pixelSize: Math.max(9, Math.round(footerPlate.height * 0.26))
+            fontSizeMode: Text.Fit
+            minimumPixelSize: 8
             font.bold: true
-            font.letterSpacing: 1.6
+            font.letterSpacing: 1.2
+            elide: Text.ElideRight
         }
     }
 }
